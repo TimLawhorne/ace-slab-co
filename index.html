@@ -2085,26 +2085,75 @@
 
     async function fetchRegistryFromGoogleSheets() {
       const endpoint = (sheetsWebhook || "").trim();
-      if (!endpoint || !navigator.onLine) return false;
+      if (!endpoint || !navigator.onLine) return { ok: false, count: 0, reason: "no-endpoint-or-offline" };
+
+      const sep = endpoint.includes("?") ? "&" : "?";
+      const fetchUrl = `${endpoint}${sep}action=GET_REGISTRY&t=${Date.now()}`;
+
       try {
-        const sep = endpoint.includes("?") ? "&" : "?";
-        const resp = await fetch(`${endpoint}${sep}action=GET_REGISTRY&t=${Date.now()}`, {
-          method: "GET"
+        const resp = await fetch(fetchUrl, {
+          method: "GET",
+          redirect: "follow"
         });
-        if (!resp.ok) return false;
-        const data = await resp.json();
-        const list = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
-        if (!list.length) return false;
-        const count = mergeSheetRecordsIntoRegistry(list);
-        if (count > 0) {
-          renderLedger();
-          renderVerifyRecord(currentVerifyCert);
+        if (resp.ok) {
+          const data = await resp.json();
+          const list = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
+          const count = mergeSheetRecordsIntoRegistry(list);
+          if (count > 0) {
+            renderLedger();
+            renderVerifyRecord(currentVerifyCert);
+          }
+          return { ok: Boolean(data && data.ok !== false), count: count, totalRows: list.length };
         }
-        return count > 0;
       } catch (err) {
-        console.warn("Google Sheets live sync warning:", err);
-        return false;
+        console.warn("Direct GET fetch failed, trying JSONP fallback:", err);
       }
+
+      // JSONP fallback in case browser CORS blocks reading cross-origin Apps Script response
+      return await new Promise(resolve => {
+        const cbName = "ascSheetsCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const scriptEl = document.createElement("script");
+        let finished = false;
+
+        const cleanup = () => {
+          if (finished) return;
+          finished = true;
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (scriptEl && scriptEl.parentNode) {
+            scriptEl.parentNode.removeChild(scriptEl);
+          }
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          resolve({ ok: false, count: 0, reason: "timeout" });
+        }, 7000);
+
+        window[cbName] = function (data) {
+          clearTimeout(timer);
+          cleanup();
+          try {
+            const list = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
+            const count = mergeSheetRecordsIntoRegistry(list);
+            if (count > 0) {
+              renderLedger();
+              renderVerifyRecord(currentVerifyCert);
+            }
+            resolve({ ok: Boolean(data && data.ok !== false), count: count, totalRows: list.length });
+          } catch (cbErr) {
+            resolve({ ok: false, count: 0, reason: "parse-error" });
+          }
+        };
+
+        scriptEl.onerror = function () {
+          clearTimeout(timer);
+          cleanup();
+          resolve({ ok: false, count: 0, reason: "script-load-error" });
+        };
+
+        scriptEl.src = `${fetchUrl}&callback=${encodeURIComponent(cbName)}`;
+        document.body.appendChild(scriptEl);
+      });
     }
 
     function switchView(viewName) {
@@ -2465,22 +2514,56 @@
       const url = (sheetsWebhook || "").trim();
       if (!url) return { ok: false, reason: "no-url" };
       if (!navigator.onLine) return { ok: false, reason: "offline" };
+
       try {
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        return { ok: true };
+        return { ok: true, mode: "post" };
       } catch (err) {
-        return { ok: false, reason: "network-error" };
+        // Fallback: send record fields via GET query string if POST is blocked
+        try {
+          const rec = (payload && payload.record) ? payload.record : payload;
+          const params = new URLSearchParams({
+            action: "ADD_CARD",
+            cert: rec.cert || "",
+            set: rec.set || "",
+            title: rec.title || "",
+            parallel: rec.parallel || "",
+            centering: rec.centering || "",
+            corners: rec.corners || "",
+            edges: rec.edges || "",
+            surface: rec.surface || "",
+            grade: rec.grade || "",
+            gradeLabel: rec.gradeLabel || "",
+            tier: rec.tier || "",
+            date: rec.date || "",
+            pop: rec.pop || "1",
+            holder: rec.holder || "ULTRASONIC UV",
+            status: rec.status || "ACTIVE",
+            qrNonce: rec.qrNonce || "",
+            t: String(Date.now())
+          });
+          const sep = url.includes("?") ? "&" : "?";
+          await fetch(`${url}${sep}${params.toString()}`, {
+            method: "GET",
+            mode: "no-cors",
+            redirect: "follow"
+          });
+          return { ok: true, mode: "get-fallback" };
+        } catch (getErr) {
+          return { ok: false, reason: "network-error" };
+        }
       }
     }
 
     async function submitCardToRegistry() {
-      const cleanCert = normalizeCert(document.getElementById("edCert").value);
-      const titleVal = enforceCapitalizationExceptUrl(document.getElementById("edTitle").value.trim());
+      const cleanCert = normalizeCert(document.getElementById("edCert")?.value);
+      const titleVal = enforceCapitalizationExceptUrl((document.getElementById("edTitle")?.value || "").trim());
       if (!cleanCert || !titleVal) {
         setStudioStatus("PLEASE PROVIDE A VALID CERTIFICATE # AND CARD TITLE.", "#fca5a5");
         return;
@@ -2491,11 +2574,14 @@
         return;
       }
 
-      const subs = document.getElementById("edSubgrades").value.split(",").map(s => enforceCapitalizationExceptUrl(s.trim() || "10"));
-      const rawGradeVal = enforceCapitalizationExceptUrl(document.getElementById("edGradeNum").value.trim() || "10");
+      const subs = (document.getElementById("edSubgrades")?.value || "10, 10, 10, 10")
+        .split(",")
+        .map(s => enforceCapitalizationExceptUrl(s.trim() || "10"));
+      const rawGradeVal = enforceCapitalizationExceptUrl((document.getElementById("edGradeNum")?.value || "10").trim() || "10");
       const gradeVal = enforceCapitalizationExceptUrl(formatGradeScoreDisplay(rawGradeVal));
-      const setVal = enforceCapitalizationExceptUrl((document.getElementById("edSet").value || "ASC CERTIFIED").trim());
-      const parallelVal = enforceCapitalizationExceptUrl((document.getElementById("edParallel").value || "STANDARD ISSUE").trim());
+      const setVal = enforceCapitalizationExceptUrl((document.getElementById("edSet")?.value || "ASC CERTIFIED").trim());
+      const parallelVal = enforceCapitalizationExceptUrl((document.getElementById("edParallel")?.value || "STANDARD ISSUE").trim());
+      const gradeLabelInput = (document.getElementById("edGradeLabel")?.value || "").trim();
 
       const record = {
         cert: cleanCert,
@@ -2507,7 +2593,7 @@
         edges: subs[2] || gradeVal,
         surface: subs[3] || gradeVal,
         grade: gradeVal,
-        gradeLabel: enforceCapitalizationExceptUrl(document.getElementById("edGradeLabel").value.trim() || labelFromGrade(gradeVal)),
+        gradeLabel: enforceCapitalizationExceptUrl(gradeLabelInput || labelFromGrade(gradeVal)),
         tier: tierFromGrade(gradeVal, subs),
         date: enforceCapitalizationExceptUrl(new Date().toISOString().slice(0, 10)),
         pop: "1",
@@ -2534,20 +2620,20 @@
 
       const res = await sendToSheetsWebhook(payload);
       if (res.ok) {
-        setStudioStatus(`CERT #${cleanCert} SAVED & SYNCED. NEXT CERT #${nextCert} WITH NEW QR (${studioQrNonce}) READY.`, "#6ee7b7");
+        setStudioStatus(`CERT #${cleanCert} SAVED & SENT TO GOOGLE SHEETS. NEXT CERT #${nextCert} WITH NEW QR (${studioQrNonce}) READY.`, "#6ee7b7");
       } else {
         sheetQueue.push(payload);
         saveQueue();
         if (res.reason === "no-url") {
-          setStudioStatus(`CERT #${cleanCert} SAVED & QUEUED. NEXT CERT #${nextCert} WITH NEW QR (${studioQrNonce}) READY.`, "#fcd34d");
+          setStudioStatus(`CERT #${cleanCert} SAVED LOCALLY & QUEUED (NO WEB APP URL SET). NEXT CERT #${nextCert} READY.`, "#fcd34d");
         } else {
-          setStudioStatus(`CERT #${cleanCert} SAVED & QUEUED (${enforceCapitalizationExceptUrl(res.reason)}). NEXT CERT #${nextCert} READY.`, "#fcd34d");
+          setStudioStatus(`CERT #${cleanCert} SAVED LOCALLY & QUEUED (${enforceCapitalizationExceptUrl(res.reason)}). NEXT CERT #${nextCert} READY.`, "#fcd34d");
         }
       }
     }
 
     function saveWebhookSetting() {
-      sheetsWebhook = document.getElementById("sheetsWebhookUrl").value.trim();
+      sheetsWebhook = (document.getElementById("sheetsWebhookUrl")?.value || "").trim();
       localStorage.setItem(WEBHOOK_KEY, sheetsWebhook);
       setStudioStatus(sheetsWebhook ? "Google Sheets Web App URL saved." : "Google Sheets Web App URL cleared.", "#6ee7b7");
       if (sheetsWebhook && sheetQueue.length > 0) {
@@ -2811,9 +2897,16 @@
       }
 
       if (sheetsWebhook) {
-        await fetchRegistryFromGoogleSheets();
+        const syncRes = await fetchRegistryFromGoogleSheets();
         if (requestedCert) {
           renderVerifyRecord(requestedCert);
+          const notFoundEl = document.getElementById("verifyNotFound");
+          if (notFoundEl && notFoundEl.style.display !== "none") {
+            const detail = syncRes && syncRes.ok
+              ? `Checked Google Sheet (${syncRes.totalRows || 0} row(s) found); cert #${requestedCert} was not in ASC_Registry.`
+              : `Could not load records from Google Sheets (${syncRes && syncRes.reason ? syncRes.reason : "check deployment access = Anyone"}).`;
+            notFoundEl.innerHTML = `No certification found matching that serial number.<br><span style="font-size:0.72rem;color:#94a3b8;">${detail}</span>`;
+          }
         }
       }
     })();
