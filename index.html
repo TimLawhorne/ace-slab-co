@@ -812,10 +812,10 @@
       color: #ffffff;
       line-height: 1.15;
     }
-    /* Grade ribbon with notched chevron bottom */
+    /* Grade ribbon with notched chevron bottom and bold black border */
     .fl-right {
+      position: relative;
       background: var(--lbl-ribbon, var(--ribbon-grad));
-      border: 2px solid #000000;
       border-radius: 6px;
       padding: 8px 6px 14px;
       display: flex;
@@ -829,7 +829,32 @@
       transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
     }
 
+    .fl-right::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 84%,
+        50% 100%,
+        0 84%,
+        3px 83.2%,
+        50% 97.6%,
+        calc(100% - 3px) 83.2%,
+        calc(100% - 3px) 3px,
+        3px 3px,
+        3px 83.2%,
+        0 84%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
     .fl-grade-num {
+      position: relative;
+      z-index: 1;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-style: normal;
       font-weight: 800;
@@ -841,6 +866,8 @@
     }
 
     .fl-grade-label {
+      position: relative;
+      z-index: 1;
       font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
       font-size: 0.54rem;
@@ -1530,4 +1557,2138 @@
     <!-- ==================== GRADING STANDARDS VIEW ==================== -->
     <section class="view-section" id="view-standards">
       <div class="vault-stage">
-        <div class="standards-intro-card
+        <div class="standards-intro-card">
+          <div class="eyebrow" style="margin-bottom:6px;">ACE SLAB CO. &bull; Official Rubric</div>
+          <h1 class="hero-title" style="font-size:clamp(1.45rem,4.5vw,2.2rem);text-align:left;margin-bottom:8px;">GRADING STANDARDS</h1>
+          <p class="vault-subtitle" style="margin:0;max-width:none;font-size:0.9rem;">
+            Every card submitted to ACE SLAB CO. is evaluated across centering, corners, edges, and surface under disciplined, repeatable thresholds from Black Label 10 down to Poor 1.
+          </p>
+        </div>
+
+        <div class="standards-list" id="gradingStandardsList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SUBMISSIONS VIEW ==================== -->
+    <section class="view-section" id="view-submissions">
+      <div class="vault-stage">
+        <div class="vault-hero-card">
+          <div class="vault-pill-tag">&#9672; Submission Portal</div>
+          <h1 class="vault-title">COMING <span>SOON</span></h1>
+          <p class="vault-subtitle">
+            Online card submissions for ACE SLAB CO. are currently in development. Check back soon to submit cards for four-subgrade grading and ultrasonic encapsulation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VERIFY REGISTRY VIEW ==================== -->
+    <section class="view-section" id="view-verify">
+      <div class="hero" style="padding-bottom:16px;">
+        <div class="eyebrow">Official Certification Lookup</div>
+        <h1 class="hero-title" style="font-size:clamp(1.5rem,5vw,2.3rem);">VERIFY CERTIFICATE</h1>
+        <p class="hero-sub">Enter a certification number or select a sample slab to inspect its front and back labels.</p>
+
+        <form class="search-box" id="verifySearchForm">
+          <input
+            type="text"
+            id="verifyCertInput"
+            class="search-input"
+            placeholder="Enter Cert # (e.g. 00010482)"
+            aria-label="Certification Number"
+          />
+          <button type="submit" class="btn-primary">LOOKUP</button>
+        </form>
+
+        <div class="sample-row">
+          <button type="button" class="sample-pill active" data-cert="00010482">#00010482 (10 GEM Black)</button>
+          <button type="button" class="sample-pill" data-cert="00010487">#00010487 (9.5 Gold)</button>
+          <button type="button" class="sample-pill" data-cert="00010484">#00010484 (9 Silver)</button>
+          <button type="button" class="sample-pill" data-cert="00010485">#00010485 (8 Bronze)</button>
+          <button type="button" class="sample-pill" data-cert="00010486">#00010486 (7 Mono)</button>
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div id="verifyNotFound" style="display:none;text-align:center;padding:24px;color:#fca5a5;font-family:'JetBrains Mono',monospace;">
+        No certification found matching that serial number.
+      </div>
+
+      <div id="verifyResultBlock">
+        <div class="record-header-strip">
+          <div class="verified-badge" id="verifyStatusBadge">&#10003; Verified Authentic Slab</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--tier-accent-bright);" id="verifyCertHeading">CERT #00010482</div>
+        </div>
+
+        <div class="stolen-alert" id="verifyStolenAlert">
+          &#9888; CERTIFICATE DEACTIVATED: This slab has been deactivated in the registry.
+        </div>
+
+        <div class="labels-pair-stack">
+          <div>
+            <div class="label-caption">Front Label Mockup</div>
+            <div class="asc-front-label" id="pubFrontLabel">
+              <div class="fl-left">
+                <div class="fl-brand-stack">
+                  <div class="fl-asc-word">ASC</div>
+                  <div class="fl-co-word">ACE SLAB CO.</div>
+                </div>
+                <div class="fl-cert-pill" id="pubFlCert">#00010482</div>
+              </div>
+              <div class="fl-center">
+                <div>
+                  <div class="fl-set" id="pubFlSet">2024 TOPPS CHROME BASEBALL</div>
+                  <div class="fl-title" id="pubFlTitle">#150 SHOHEI OHTANI</div>
+                  <div class="fl-parallel" id="pubFlParallel">REFRACTOR &bull; #/99</div>
+                </div>
+                <div class="fl-subgrades">
+                  <div class="fl-sub-cell">
+                    <div class="fl-sub-k">Centering</div>
+                    <div class="fl-sub-v" id="pubSubC">10</div>
+                  </div>
+                  <div class="fl-sub-cell">
+                    <div class="fl-sub-k">Corners</div>
+                    <div class="fl-sub-v" id="pubSubCo">10</div>
+                  </div>
+                  <div class="fl-sub-cell">
+                    <div class="fl-sub-k">Edges</div>
+                    <div class="fl-sub-v" id="pubSubE">10</div>
+                  </div>
+                  <div class="fl-sub-cell">
+                    <div class="fl-sub-k">Surface</div>
+                    <div class="fl-sub-v" id="pubSubS">10</div>
+                  </div>
+                </div>
+              </div>
+              <div class="fl-right">
+                <div class="fl-grade-num" id="pubFlGrade">10</div>
+                <div class="fl-grade-label" id="pubFlLabel">GEM</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="label-caption">Back Label Mockup</div>
+            <div class="asc-back-label" id="pubBackLabel">
+              <div class="bl-left">
+                <div class="bl-top-row">
+                  <span>ASC &bull; ACE SLAB CO.</span>
+                  <span id="pubBlCert">CERT #00010482</span>
+                </div>
+                <div class="bl-scan-box">
+                  <div class="bl-scan-title">SCAN QR CODE TO VERIFY AUTHENTICITY</div>
+                  <div class="bl-scan-url" id="pubBlUrl">aceslabco.com/cert/00010482</div>
+                </div>
+                <div class="bl-barcode-box">
+                  <div class="bl-barcode-bars"></div>
+                </div>
+              </div>
+              <div class="bl-qr-box">
+                <img id="pubBlQrImg" alt="Certificate QR Code" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta-strip">
+          <div class="meta-cell">
+            <div class="meta-k">Date Graded</div>
+            <div class="meta-v" id="pubMetaDate">2026-11-28</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-k">Population</div>
+            <div class="meta-v" id="pubMetaPop">1</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-k">Encapsulation</div>
+            <div class="meta-v" id="pubMetaHolder">Ultrasonic UV</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-k">Registry Status</div>
+            <div class="meta-v" id="pubMetaStatus">ACTIVE</div>
+          </div>
+        </div>
+
+        <div class="card-photos-section" id="verifyCardPhotosSection">
+          <div class="label-caption">Graded Card Photographs</div>
+          <div class="card-photos-grid">
+            <div class="card-photo-frame">
+              <div class="card-photo-label">Front of Card</div>
+              <div class="card-photo-stage">
+                <img id="pubFrontCardImg" alt="Front of Graded Card" style="display:none;" />
+                <div class="card-photo-empty" id="pubFrontCardEmpty">No front card image uploaded for this slab.</div>
+              </div>
+            </div>
+            <div class="card-photo-frame">
+              <div class="card-photo-label">Back of Card</div>
+              <div class="card-photo-stage">
+                <img id="pubBackCardImg" alt="Back of Graded Card" style="display:none;" />
+                <div class="card-photo-empty" id="pubBackCardEmpty">No back card image uploaded for this slab.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DEV STUDIO VIEW ==================== -->
+    <section class="view-section" id="view-studio">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:24px;">
+        <div>
+          <div class="eyebrow" style="margin-bottom:6px;">Dev Studio &bull; Label Editor &amp; Registry Sync</div>
+          <h1 class="hero-title" style="font-size:clamp(1.4rem,4.5vw,2.1rem);text-align:left;margin-bottom:0;">SLAB LABEL STUDIO</h1>
+        </div>
+        <button type="button" class="btn-ghost" onclick="lockDevStudio()">Lock Studio</button>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="studio-controls-block">
+        <div class="studio-grid">
+          <div class="field-box">
+            <label for="edCert">Certificate #</label>
+            <input type="text" id="edCert" value="00010488" placeholder="00010488" />
+          </div>
+          <div class="field-box">
+            <label for="edSet">Set / Year / Brand</label>
+            <input type="text" id="edSet" value="2024 TOPPS CHROME BASEBALL" />
+          </div>
+          <div class="field-box">
+            <label for="edTitle">Card Title / Player / #</label>
+            <input type="text" id="edTitle" value="#150 SHOHEI OHTANI" />
+          </div>
+          <div class="field-box">
+            <label for="edParallel">Parallel / Serial / Notes</label>
+            <input type="text" id="edParallel" value="REFRACTOR &bull; #/99" />
+          </div>
+          <div class="field-box">
+            <label for="edSubgrades">Subgrades (C, Co, E, S)</label>
+            <input type="text" id="edSubgrades" value="10, 10, 10, 10" placeholder="10, 10, 10, 10" />
+          </div>
+          <div class="field-box">
+            <label for="edGradeNum">Overall Grade Score</label>
+            <input type="text" id="edGradeNum" value="10" placeholder="10, 9.5, 9, 8, 7..." />
+          </div>
+          <div class="field-box">
+            <label for="edGradeLabel">Grade Descriptor</label>
+            <input type="text" id="edGradeLabel" value="GEM" placeholder="GEM, GEM MINT, MINT..." />
+          </div>
+          <div class="field-box">
+            <label for="edQrNonce">Unique QR Code ID</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="edQrNonce" readonly style="opacity:0.85;" />
+              <button type="button" class="btn-ghost" onclick="regenerateStudioQrCode()">New QR</button>
+            </div>
+          </div>
+          <div class="field-box">
+            <label for="edFrontPhotoUrl">Front Card Image URL (At Grading)</label>
+            <input type="url" id="edFrontPhotoUrl" placeholder="https://example.com/card-front.jpg" oninput="handleCardPhotoUrlInput('front', this.value)" onchange="handleCardPhotoUrlInput('front', this.value)" />
+            <div class="studio-photo-preview">
+              <img id="edFrontPhotoThumb" alt="Front Card Thumbnail" />
+              <span class="studio-photo-meta" id="edFrontPhotoStatus">No front image URL entered</span>
+              <button type="button" class="btn-ghost" onclick="clearCardPhoto('front')">Clear</button>
+            </div>
+          </div>
+          <div class="field-box">
+            <label for="edBackPhotoUrl">Back Card Image URL (At Grading)</label>
+            <input type="url" id="edBackPhotoUrl" placeholder="https://example.com/card-back.jpg" oninput="handleCardPhotoUrlInput('back', this.value)" onchange="handleCardPhotoUrlInput('back', this.value)" />
+            <div class="studio-photo-preview">
+              <img id="edBackPhotoThumb" alt="Back Card Thumbnail" />
+              <span class="studio-photo-meta" id="edBackPhotoStatus">No back image URL entered</span>
+              <button type="button" class="btn-ghost" onclick="clearCardPhoto('back')">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="labels-pair-stack" id="studioEditableLabels">
+        <div>
+          <div class="label-caption">Live Editable Front Label Preview</div>
+          <div class="asc-front-label" id="edFrontLabel">
+            <div class="fl-left">
+              <div class="fl-brand-stack">
+                <div class="fl-asc-word">ASC</div>
+                <div class="fl-co-word">ACE SLAB CO.</div>
+              </div>
+              <div class="fl-cert-pill" id="edFlCert">#00010488</div>
+            </div>
+            <div class="fl-center">
+              <div>
+                <div class="fl-set" id="edFlSet">2024 TOPPS CHROME BASEBALL</div>
+                <div class="fl-title" id="edFlTitle">#150 SHOHEI OHTANI</div>
+                <div class="fl-parallel" id="edFlParallel">REFRACTOR &bull; #/99</div>
+              </div>
+              <div class="fl-subgrades">
+                <div class="fl-sub-cell">
+                  <div class="fl-sub-k">Centering</div>
+                  <div class="fl-sub-v" id="edSubC">10</div>
+                </div>
+                <div class="fl-sub-cell">
+                  <div class="fl-sub-k">Corners</div>
+                  <div class="fl-sub-v" id="edSubCo">10</div>
+                </div>
+                <div class="fl-sub-cell">
+                  <div class="fl-sub-k">Edges</div>
+                  <div class="fl-sub-v" id="edSubE">10</div>
+                </div>
+                <div class="fl-sub-cell">
+                  <div class="fl-sub-k">Surface</div>
+                  <div class="fl-sub-v" id="edSubS">10</div>
+                </div>
+              </div>
+            </div>
+            <div class="fl-right">
+              <div class="fl-grade-num" id="edFlGrade">10</div>
+              <div class="fl-grade-label" id="edFlLabel">GEM</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="label-caption">Live Editable Back Label Preview</div>
+          <div class="asc-back-label" id="edBackLabel">
+            <div class="bl-left">
+              <div class="bl-top-row">
+                <span>ASC &bull; ACE SLAB CO.</span>
+                <span id="edBlCert">CERT #00010488</span>
+              </div>
+              <div class="bl-scan-box">
+                <div class="bl-scan-title">SCAN QR CODE TO VERIFY AUTHENTICITY</div>
+                <div class="bl-scan-url" id="edBlUrl">aceslabco.com/cert/00010488</div>
+              </div>
+              <div class="bl-barcode-box">
+                <div class="bl-barcode-bars"></div>
+              </div>
+            </div>
+            <div class="bl-qr-box">
+              <img id="edBlQrImg" alt="Editable Label QR Code" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-controls-block">
+        <div class="action-row">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--text-muted);">
+            Ready to print &mdash; print front &amp; back slab labels.
+          </span>
+          <button type="button" class="btn-primary" id="printLabelBtn" onclick="printStudioSlabLabel()">PRINT SLAB LABEL</button>
+        </div>
+
+        <div class="action-row">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--text-muted);">
+            Add this card to the live registry and sync with Google Sheets.
+          </span>
+          <button type="button" class="btn-submit-registry" id="submitToRegistryBtn" onclick="submitCardToRegistry()">
+            SUBMIT CARD TO REGISTRY
+          </button>
+        </div>
+
+        <div class="status-msg" id="studioStatusMsg"></div>
+
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+          <div class="field-box" style="margin-bottom:10px;">
+            <label for="publicSiteUrlInput">Public Verification Site URL (For Scannable QR Codes)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="url" id="publicSiteUrlInput" placeholder="https://your-site-domain.com" style="flex:1;min-width:220px;" />
+              <button type="button" class="btn-ghost" onclick="savePublicSiteUrlSetting()">Save Site URL</button>
+            </div>
+            <div id="qrOriginWarning" style="display:none;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#fcd34d;"></div>
+          </div>
+          <div class="field-box" style="margin-bottom:10px;">
+            <label for="sheetsWebhookUrl">Google Apps Script Web App URL (Live Sheet Sync)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="url" id="sheetsWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:220px;" />
+              <button type="button" class="btn-ghost" onclick="saveWebhookSetting()">Save URL</button>
+              <button type="button" class="btn-warn" onclick="flushSheetQueue()">Sync Queue (<span id="queueCountSpan">0</span>)</button>
+              <button type="button" class="btn-ghost" onclick="downloadRegistryCsv()">Download CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <div class="label-caption" style="margin-bottom:0;">Registry Records (<span id="ledgerTotalCount">0</span>)</div>
+            <button type="button" class="btn-ghost" id="syncFromSheetBtn" onclick="manualSyncFromGoogleSheets()">Sync From Sheet</button>
+          </div>
+          <div class="ledger-toolbar">
+            <div class="ledger-search-wrap">
+              <input
+                type="text"
+                id="ledgerSearchInput"
+                class="ledger-search-input"
+                placeholder="Search cert #, player, set, parallel, grade, or status..."
+                aria-label="Search Registry Records"
+                oninput="onLedgerSearchInput(this.value)"
+              />
+              <button type="button" class="btn-ghost" id="ledgerClearSearchBtn" onclick="clearLedgerSearch()" style="display:none;">Clear</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <label for="ledgerPageSizeSelect" style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Per Page</label>
+              <select
+                id="ledgerPageSizeSelect"
+                onchange="onLedgerPageSizeChange(this.value)"
+                style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:8px;padding:6px 8px;color:#ffffff;font-family:'JetBrains Mono',monospace;font-size:0.72rem;"
+              >
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+          </div>
+          <div id="studioLedgerList"></div>
+          <div class="ledger-pagination" id="ledgerPaginationBar" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button type="button" class="asc-emblem-btn" onclick="openStudioOrPrompt()" title="Developer Studio">&#9672; ASC</button>
+      <div>&copy; 2026 ACE SLAB CO. &bull; OFFICIAL GRADING &amp; CERTIFICATION REGISTRY</div>
+    </footer>
+  </main>
+
+  <!-- DEV PASSWORD MODAL -->
+  <div class="modal-backdrop" id="devAuthModal" role="dialog" aria-modal="true" aria-labelledby="devModalHeading">
+    <div class="modal-panel">
+      <h2 id="devModalHeading" style="font-family:'Orbitron',sans-serif;font-size:0.95rem;margin-bottom:6px;">Dev Studio Access</h2>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">
+        Enter developer password.
+      </p>
+      <form id="devAuthForm">
+        <input
+          type="password"
+          id="devPassInput"
+          placeholder="Developer password"
+          style="width:100%;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:8px;padding:9px 11px;color:#ffffff;font-family:'JetBrains Mono',monospace;margin-bottom:8px;"
+          required
+        />
+        <div id="devAuthError" style="color:#fca5a5;font-family:'JetBrains Mono',monospace;font-size:0.72rem;min-height:16px;margin-bottom:8px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn-ghost" onclick="closeDevModal()">Cancel</button>
+          <button type="submit" class="btn-primary">UNLOCK</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEV_PASSCODE = "ACE2026DEV";
+    const REGISTRY_KEY = "ace_slab_co_live_registry_v1";
+    const WEBHOOK_KEY = "ace_slab_co_sheets_webhook_v1";
+    const SITE_URL_KEY = "ace_slab_co_public_site_url_v1";
+    const QUEUE_KEY = "ace_slab_co_sheets_queue_v1";
+    const DEFAULT_SHEETS_WEBHOOK = "https://script.google.com/macros/s/AKfycbyeOkGA39ho03uQojGHHLeVizCnndVg1DXuquuO2ydwiJ-XwA9FSndLk1l-rXm_1Ipjfg/exec";
+
+    const DEFAULT_RECORDS = {
+      "00010482": {
+        cert: "00010482",
+        set: "2024 TOPPS CHROME BASEBALL",
+        title: "#150 SHOHEI OHTANI",
+        parallel: "REFRACTOR \u2022 #/99",
+        centering: "10",
+        corners: "10",
+        edges: "10",
+        surface: "10",
+        grade: "10",
+        gradeLabel: "GEM",
+        tier: "black",
+        date: "2026-11-28",
+        pop: "1",
+        holder: "Ultrasonic UV",
+        status: "ACTIVE"
+      },
+      "00010483": {
+        cert: "00010483",
+        set: "2024 PANINI PRIZM BASKETBALL",
+        title: "#182 VICTOR WEMBANYAMA",
+        parallel: "SILVER PRIZM",
+        centering: "9.5",
+        corners: "9.5",
+        edges: "10",
+        surface: "9.5",
+        grade: "9.5",
+        gradeLabel: "GEM MINT",
+        tier: "gold",
+        date: "2026-11-28",
+        pop: "3",
+        holder: "Ultrasonic UV",
+        status: "ACTIVE"
+      },
+      "00010484": {
+        cert: "00010484",
+        set: "2024 TOPPS UPDATE BASEBALL",
+        title: "#US175 PAUL SKENES",
+        parallel: "ROOKIE DEBUT \u2022 HOLO",
+        centering: "9",
+        corners: "9",
+        edges: "9.5",
+        surface: "9",
+        grade: "9",
+        gradeLabel: "MINT",
+        tier: "silver",
+        date: "2026-11-27",
+        pop: "5",
+        holder: "Ultrasonic UV",
+        status: "ACTIVE"
+      },
+      "00010485": {
+        cert: "00010485",
+        set: "2023 BOWMAN CHROME",
+        title: "#BCP-61 AARON JUDGE",
+        parallel: "MEGA BOX REFRACTOR",
+        centering: "8",
+        corners: "8.5",
+        edges: "8",
+        surface: "8",
+        grade: "8",
+        gradeLabel: "NM-MT",
+        tier: "bronze",
+        date: "2026-11-26",
+        pop: "2",
+        holder: "Ultrasonic UV",
+        status: "ACTIVE"
+      },
+      "00010486": {
+        cert: "00010486",
+        set: "1999 POKEMON BASE SET",
+        title: "#4 CHARIZARD",
+        parallel: "UNLIMITED HOLO",
+        centering: "7",
+        corners: "7.5",
+        edges: "7",
+        surface: "7",
+        grade: "7",
+        gradeLabel: "NEAR MINT",
+        tier: "silver",
+        date: "2026-11-25",
+        pop: "4",
+        holder: "Ultrasonic UV",
+        status: "ACTIVE"
+      },
+      "00010487": {
+        cert: "00010487",
+        set: "2024 BOWMAN DRAFT CHROME",
+        title: "#BD-1 TRAVIS BAZZANA",
+        parallel: "GOLD REFRACTOR \u2022 #/50",
+        centering: "9.5",
+        corners: "9.5",
+        edges: "9.5",
+        surface: "9.5",
+        grade: "9.5",
+        gradeLabel: "GEM MINT",
+        tier: "gold",
+        date: "2026-11-29",
+        pop: "2",
+        holder: "Ultrasonic UV",
+        status: "ACTIVE"
+      }
+    };
+
+    let registry = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+    let sheetQueue = [];
+    let sheetsWebhook = DEFAULT_SHEETS_WEBHOOK;
+    let publicSiteBaseUrl = "";
+    let currentVerifyCert = "00010482";
+    let devUnlocked = false;
+    let studioQrNonce = generateUniqueQrNonce();
+    let studioFrontImageData = "";
+    let studioBackImageData = "";
+    let ledgerSearchQuery = "";
+    let ledgerCurrentPage = 1;
+    let ledgerPageSize = 10;
+
+    try {
+      const savedHook = localStorage.getItem(WEBHOOK_KEY);
+      if (savedHook !== null && savedHook.trim() !== "") {
+        sheetsWebhook = savedHook.trim();
+      }
+    } catch (e) {}
+
+    try {
+      const savedSiteUrl = localStorage.getItem(SITE_URL_KEY);
+      if (savedSiteUrl !== null && savedSiteUrl.trim() !== "") {
+        publicSiteBaseUrl = savedSiteUrl.trim();
+      }
+    } catch (e) {}
+
+    function generateUniqueQrNonce() {
+      const rand = Math.random().toString(36).slice(2, 7).toUpperCase();
+      const stamp = Date.now().toString(36).slice(-4).toUpperCase();
+      return `QR-${stamp}${rand}`;
+    }
+
+    function regenerateStudioQrCode() {
+      studioQrNonce = generateUniqueQrNonce();
+      const nonceInput = document.getElementById("edQrNonce");
+      if (nonceInput) {
+        nonceInput.value = studioQrNonce;
+      }
+      syncStudioLabelsFromInputs();
+      const certClean = normalizeCert(document.getElementById("edCert")?.value) || "00010488";
+      setStudioStatus(`GENERATED NEW UNIQUE QR CODE (${studioQrNonce}) FOR CERT #${certClean}.`, "#6ee7b7");
+    }
+
+    function getNextCertNumber() {
+      let maxNum = 10488;
+      let width = 8;
+      Object.keys(registry || {}).forEach(key => {
+        const clean = normalizeCert(key);
+        const match = clean.match(/\d+/);
+        if (match) {
+          const val = parseInt(match[0], 10);
+          if (!isNaN(val) && val >= maxNum) {
+            maxNum = val;
+            width = Math.max(width, match[0].length);
+          }
+        }
+      });
+      let nextVal = maxNum + 1;
+      let candidate = String(nextVal).padStart(width, "0");
+      while (isDuplicateCertNumber(candidate)) {
+        nextVal += 1;
+        candidate = String(nextVal).padStart(width, "0");
+      }
+      return candidate;
+    }
+
+    function normalizeCert(raw) {
+      return String(raw || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    }
+
+    function isDuplicateCertNumber(certRaw) {
+      const clean = normalizeCert(certRaw);
+      if (!clean) return false;
+      const padded = /^\d+$/.test(clean) && clean.length < 8 ? clean.padStart(8, "0") : clean;
+      return Boolean(
+        registry[clean] ||
+        registry[padded] ||
+        Object.keys(registry || {}).some(k => {
+          const nk = normalizeCert(k);
+          const np = /^\d+$/.test(nk) && nk.length < 8 ? nk.padStart(8, "0") : nk;
+          return nk === clean || np === padded;
+        })
+      );
+    }
+
+    function enforceCapitalizationExceptUrl(text, isUrl) {
+      const str = String(text || "");
+      if (isUrl) return str.trim();
+      return str.toUpperCase();
+    }
+
+    function normalizeImageUrlValue(rawUrl) {
+      return String(rawUrl || "").trim();
+    }
+
+    function formatBackLabelUrl(certCode) {
+      const cleanLower = String(normalizeCert(certCode) || "00010488").toLowerCase();
+      return `aceslabco.com/cert/${cleanLower}`;
+    }
+
+    function formatGradeScoreDisplay(gradeStr) {
+      const trimmed = String(gradeStr || "").trim().toUpperCase();
+      if (!trimmed || trimmed === "GEM") return "10";
+      return trimmed;
+    }
+
+    function parseSubgradeList(subgrades) {
+      const rawArr = Array.isArray(subgrades)
+        ? subgrades
+        : String(subgrades || "10, 10, 10, 10").split(",");
+      const nums = rawArr
+        .map(v => parseFloat(String(v || "").trim()))
+        .filter(n => !isNaN(n));
+      if (!nums.length) return [10, 10, 10, 10];
+      while (nums.length < 4) nums.push(nums[nums.length - 1]);
+      return nums.slice(0, 4);
+    }
+
+    function roundToHalfStep(num) {
+      return Math.round(num * 2) / 2;
+    }
+
+    function computeGradeFromSubgrades(subgrades) {
+      const subs = parseSubgradeList(subgrades);
+      const minSub = Math.min(...subs);
+      const count10 = subs.filter(n => n >= 10).length;
+      const count95Plus = subs.filter(n => n >= 9.5).length;
+      const avg = subs.reduce((a, b) => a + b, 0) / subs.length;
+
+      let candidate = roundToHalfStep(avg);
+
+      if (count10 >= 3 && minSub >= 9.5) {
+        candidate = 10;
+      } else if (count95Plus >= 3 && minSub >= 9) {
+        candidate = 9.5;
+      } else {
+        const capByHalfPointRule = minSub + 0.5;
+        candidate = Math.min(candidate, capByHalfPointRule, 9);
+        candidate = Math.max(1, roundToHalfStep(candidate));
+      }
+
+      const finalCap = minSub + 0.5;
+      if (candidate > finalCap) {
+        candidate = roundToHalfStep(finalCap);
+      }
+
+      return Number.isInteger(candidate) ? String(candidate) : candidate.toFixed(1);
+    }
+
+    function tierFromGrade(gradeStr, subgrades) {
+      const subs = parseSubgradeList(subgrades);
+      const minSub = Math.min(...subs);
+      const count10 = subs.filter(n => n >= 10).length;
+      const count95Plus = subs.filter(n => n >= 9.5).length;
+
+      const trimmed = String(gradeStr || "").trim().toUpperCase();
+      const g = trimmed === "GEM" ? 10 : parseFloat(trimmed);
+
+      if (!isNaN(g) && g >= 10 && count10 >= 3 && minSub >= 9.5) {
+        return "black";
+      }
+      if (!isNaN(g) && g >= 9.5 && ((count95Plus >= 3 && minSub >= 9) || (count10 >= 2 && count95Plus >= 4))) {
+        return "gold";
+      }
+      if (isNaN(g) || g >= 10) return "black";
+      if (g >= 9.5) return "gold";
+      if (g >= 9) return "silver";
+      if (g >= 8) return "bronze";
+      return "mono";
+    }
+
+    function labelFromGrade(gradeStr) {
+      const trimmed = String(gradeStr || "").trim().toUpperCase();
+      if (trimmed === "GEM") return "GEM";
+      const g = parseFloat(trimmed);
+      if (isNaN(g) || g >= 10) return "GEM";
+      if (g >= 9.5) return "GEM MINT";
+      if (g >= 9) return "MINT";
+      if (g >= 8.5) return "NM-MT+";
+      if (g >= 8) return "NM-MT";
+      if (g >= 7.5) return "NEAR MINT+";
+      if (g >= 7) return "NEAR MINT";
+      if (g >= 6) return "EX-MT";
+      if (g >= 5) return "EXCELLENT";
+      if (g >= 4) return "VG-EX";
+      if (g >= 3) return "VERY GOOD";
+      if (g >= 2) return "GOOD";
+      return "POOR";
+    }
+
+    function applyLabelGradeTheme(frontEl, backEl, gradeStr, _unusedTier, subgrades) {
+      const resolvedTier = tierFromGrade(gradeStr, subgrades);
+      if (frontEl) frontEl.setAttribute("data-grade-tier", resolvedTier);
+      if (backEl) backEl.setAttribute("data-grade-tier", resolvedTier);
+      return resolvedTier;
+    }
+
+    function openCertInVerify(certCode) {
+      currentVerifyCert = normalizeCert(certCode) || "00010482";
+      const input = document.getElementById("verifyCertInput");
+      if (input) input.value = currentVerifyCert;
+      switchView("verify");
+    }
+
+    function saveRegistry() {
+      try {
+        localStorage.setItem(REGISTRY_KEY, JSON.stringify(registry));
+      } catch (e) {
+        console.warn("Storage warning:", e);
+      }
+    }
+
+    function saveQueue() {
+      try {
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(sheetQueue));
+      } catch (e) {
+        console.warn("Queue storage warning:", e);
+      }
+      const el = document.getElementById("queueCountSpan");
+      if (el) el.textContent = String(sheetQueue.length);
+    }
+
+    function isLocalOrSandboxOrigin(originStr) {
+      const o = String(originStr || "").toLowerCase();
+      return !o || o === "null" || o.startsWith("file:") || o.includes("localhost") || o.includes("127.0.0.1") || o.includes("googleusercontent.com") || o.includes("usercontent");
+    }
+
+    function resolveVerificationBaseUrl() {
+      const custom = (publicSiteBaseUrl || "").trim();
+      if (custom) {
+        try {
+          return new URL(custom);
+        } catch (e) {}
+      }
+      const origin = window.location && window.location.origin ? window.location.origin : "";
+      if (!isLocalOrSandboxOrigin(origin)) {
+        const pathname = window.location && window.location.pathname ? window.location.pathname : "/";
+        const cleanPath = pathname.endsWith("/") || pathname.endsWith(".html") ? pathname : pathname + "/";
+        return new URL(cleanPath, origin);
+      }
+      return new URL("https://aceslabco.com/");
+    }
+
+    function updateQrOriginWarning() {
+      const warnEl = document.getElementById("qrOriginWarning");
+      if (!warnEl) return;
+      const custom = (publicSiteBaseUrl || "").trim();
+      const origin = window.location && window.location.origin ? window.location.origin : "";
+      if (!custom && isLocalOrSandboxOrigin(origin)) {
+        warnEl.style.display = "block";
+        warnEl.textContent = "NOTE: YOU ARE VIEWING FROM A LOCAL FILE OR PREVIEW URL. SET YOUR LIVE PUBLIC WEBSITE URL ABOVE SO PHONE SCANS OPEN YOUR HOSTED REGISTRY PAGE.";
+      } else {
+        warnEl.style.display = "none";
+        warnEl.textContent = "";
+      }
+    }
+
+    function savePublicSiteUrlSetting() {
+      const raw = (document.getElementById("publicSiteUrlInput")?.value || "").trim();
+      if (raw) {
+        try {
+          new URL(raw);
+        } catch (e) {
+          setStudioStatus("INVALID SITE URL. INCLUDE HTTPS:// (E.G. HTTPS://ACESLABCO.COM).", "#fca5a5");
+          return;
+        }
+      }
+      publicSiteBaseUrl = raw;
+      try {
+        localStorage.setItem(SITE_URL_KEY, publicSiteBaseUrl);
+      } catch (e) {}
+      updateQrOriginWarning();
+      syncStudioLabelsFromInputs();
+      renderVerifyRecord(currentVerifyCert);
+      setStudioStatus(publicSiteBaseUrl ? "PUBLIC VERIFICATION SITE URL SAVED & QR CODES UPDATED." : "PUBLIC SITE URL CLEARED (USING CURRENT HOST URL).", "#6ee7b7");
+    }
+
+    function qrUrlForCert(certCode, qrNonce) {
+      const cleanCert = normalizeCert(certCode) || "00010482";
+      const token = String(qrNonce || "").trim();
+      const baseUrl = resolveVerificationBaseUrl();
+      baseUrl.searchParams.set("cert", cleanCert);
+      if (token) {
+        baseUrl.searchParams.set("qr", token);
+      }
+      return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(baseUrl.toString())}`;
+    }
+
+    function normalizeSheetCert(rawCert) {
+      const clean = normalizeCert(rawCert);
+      if (!clean) return "";
+      if (/^\d+$/.test(clean) && clean.length < 8) {
+        return clean.padStart(8, "0");
+      }
+      return clean;
+    }
+
+    function compressImageFileToDataUrl(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const rawDataUrl = ev && ev.target ? ev.target.result : "";
+          if (!rawDataUrl) {
+            resolve("");
+            return;
+          }
+          const img = new Image();
+          img.onload = function () {
+            const limit = maxDim || 1100;
+            let w = img.width || limit;
+            let h = img.height || limit;
+            if (w > limit || h > limit) {
+              if (w >= h) {
+                h = Math.round((h * limit) / w);
+                w = limit;
+              } else {
+                w = Math.round((w * limit) / h);
+                h = limit;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve(String(rawDataUrl));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              const out = canvas.toDataURL("image/jpeg", quality || 0.82);
+              resolve(out);
+            } catch (e) {
+              resolve(String(rawDataUrl));
+            }
+          };
+          img.onerror = function () {
+            resolve(String(rawDataUrl));
+          };
+          img.src = String(rawDataUrl);
+        };
+        reader.onerror = function () {
+          reject(new Error("Could not read image file"));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateStudioPhotoPreviewUi(side) {
+      const isFront = side === "front";
+      const urlVal = normalizeImageUrlValue(isFront ? studioFrontImageData : studioBackImageData);
+      const thumbEl = document.getElementById(isFront ? "edFrontPhotoThumb" : "edBackPhotoThumb");
+      const statusEl = document.getElementById(isFront ? "edFrontPhotoStatus" : "edBackPhotoStatus");
+      if (thumbEl) {
+        if (urlVal) {
+          thumbEl.onload = function () {
+            if (statusEl) {
+              statusEl.textContent = `${isFront ? "FRONT" : "BACK"} IMAGE URL LOADED`;
+            }
+          };
+          thumbEl.onerror = function () {
+            if (statusEl) {
+              statusEl.textContent = `${isFront ? "FRONT" : "BACK"} IMAGE URL SET (PREVIEW UNAVAILABLE OR INVALID)`;
+            }
+          };
+          thumbEl.src = urlVal;
+          thumbEl.style.display = "block";
+        } else {
+          thumbEl.onload = null;
+          thumbEl.onerror = null;
+          thumbEl.removeAttribute("src");
+          thumbEl.style.display = "none";
+        }
+      }
+      if (statusEl) {
+        if (urlVal) {
+          statusEl.textContent = `${isFront ? "FRONT" : "BACK"} IMAGE URL READY`;
+        } else {
+          statusEl.textContent = isFront ? "NO FRONT IMAGE URL ENTERED" : "NO BACK IMAGE URL ENTERED";
+        }
+      }
+    }
+
+    function handleCardPhotoUrlInput(side, rawValue) {
+      const cleanedUrl = normalizeImageUrlValue(rawValue);
+      if (side === "front") {
+        studioFrontImageData = cleanedUrl;
+      } else {
+        studioBackImageData = cleanedUrl;
+      }
+      updateStudioPhotoPreviewUi(side);
+      if (cleanedUrl) {
+        setStudioStatus(`${side.toUpperCase()} CARD IMAGE URL UPDATED FOR REGISTRY & SHEETS SYNC.`, "#6ee7b7");
+      }
+    }
+
+    function clearCardPhoto(side) {
+      if (side === "front") {
+        studioFrontImageData = "";
+        const inp = document.getElementById("edFrontPhotoUrl");
+        if (inp) inp.value = "";
+        updateStudioPhotoPreviewUi("front");
+      } else {
+        studioBackImageData = "";
+        const inp = document.getElementById("edBackPhotoUrl");
+        if (inp) inp.value = "";
+        updateStudioPhotoPreviewUi("back");
+      }
+    }
+
+    function buildRegistryItemFromSheet(item) {
+      if (!item || typeof item !== "object") return null;
+      const cleanCert = normalizeSheetCert(item.cert);
+      if (!cleanCert) return null;
+
+      const subs = parseSubgradeList([
+        item.centering || item.grade || "10",
+        item.corners || item.grade || "10",
+        item.edges || item.grade || "10",
+        item.surface || item.grade || "10"
+      ]);
+      const gradeVal = enforceCapitalizationExceptUrl(
+        formatGradeScoreDisplay(item.grade || computeGradeFromSubgrades(subs))
+      );
+
+      return {
+        cert: cleanCert,
+        set: enforceCapitalizationExceptUrl(item.set || "ASC CERTIFIED"),
+        title: enforceCapitalizationExceptUrl(item.title || `CARD #${cleanCert}`),
+        parallel: enforceCapitalizationExceptUrl(item.parallel || "STANDARD ISSUE"),
+        centering: enforceCapitalizationExceptUrl(item.centering || subs[0] || gradeVal),
+        corners: enforceCapitalizationExceptUrl(item.corners || subs[1] || gradeVal),
+        edges: enforceCapitalizationExceptUrl(item.edges || subs[2] || gradeVal),
+        surface: enforceCapitalizationExceptUrl(item.surface || subs[3] || gradeVal),
+        grade: gradeVal,
+        gradeLabel: enforceCapitalizationExceptUrl(item.gradeLabel || labelFromGrade(gradeVal)),
+        tier: tierFromGrade(gradeVal, subs),
+        date: enforceCapitalizationExceptUrl(item.date || new Date().toISOString().slice(0, 10)),
+        pop: enforceCapitalizationExceptUrl(item.pop || "1"),
+        holder: enforceCapitalizationExceptUrl(item.holder || "ULTRASONIC UV"),
+        status: enforceCapitalizationExceptUrl(item.status || "ACTIVE"),
+        qrNonce: String(item.qrNonce || "").trim(),
+        frontImage: normalizeImageUrlValue(item.frontImage || item.front_image || ""),
+        backImage: normalizeImageUrlValue(item.backImage || item.back_image || "")
+      };
+    }
+
+    function syncRegistryWithSheetRecords(records, replaceAuthoritative) {
+      if (!Array.isArray(records)) return 0;
+      const nextMap = {};
+      let count = 0;
+
+      records.forEach(item => {
+        const built = buildRegistryItemFromSheet(item);
+        if (built) {
+          nextMap[built.cert] = built;
+          count += 1;
+        }
+      });
+
+      if (replaceAuthoritative) {
+        (sheetQueue || []).forEach(qItem => {
+          const rec = qItem && qItem.record ? qItem.record : qItem;
+          const built = buildRegistryItemFromSheet(rec);
+          if (built && !nextMap[built.cert]) {
+            nextMap[built.cert] = built;
+          }
+        });
+        registry = nextMap;
+      } else {
+        Object.keys(nextMap).forEach(certKey => {
+          registry[certKey] = nextMap[certKey];
+        });
+      }
+
+      saveRegistry();
+      return count;
+    }
+
+    function applyFetchedSheetData(data) {
+      const list = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
+      const isOk = Boolean(data && data.ok !== false);
+      if (isOk) {
+        const count = syncRegistryWithSheetRecords(list, true);
+        const edCertEl = document.getElementById("edCert");
+        if (edCertEl && isDuplicateCertNumber(edCertEl.value)) {
+          edCertEl.value = getNextCertNumber();
+          syncStudioLabelsFromInputs();
+        }
+        renderLedger();
+        renderVerifyRecord(currentVerifyCert);
+        return { ok: true, count: count, totalRows: list.length };
+      }
+      return { ok: false, count: 0, totalRows: list.length, reason: (data && data.error) || "sheet-error" };
+    }
+
+    async function fetchRegistryFromGoogleSheets() {
+      const endpoint = (sheetsWebhook || "").trim();
+      if (!endpoint || !navigator.onLine) return { ok: false, count: 0, reason: "no-endpoint-or-offline" };
+
+      const sep = endpoint.includes("?") ? "&" : "?";
+      const fetchUrl = `${endpoint}${sep}action=GET_REGISTRY&t=${Date.now()}`;
+
+      try {
+        const resp = await fetch(fetchUrl, {
+          method: "GET",
+          redirect: "follow"
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          return applyFetchedSheetData(data);
+        }
+      } catch (err) {
+        console.warn("Direct GET fetch failed, trying JSONP fallback:", err);
+      }
+
+      return await new Promise(resolve => {
+        const cbName = "ascSheetsCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const scriptEl = document.createElement("script");
+        let finished = false;
+
+        const cleanup = () => {
+          if (finished) return;
+          finished = true;
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (scriptEl && scriptEl.parentNode) {
+            scriptEl.parentNode.removeChild(scriptEl);
+          }
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          resolve({ ok: false, count: 0, reason: "timeout" });
+        }, 7000);
+
+        window[cbName] = function (data) {
+          clearTimeout(timer);
+          cleanup();
+          try {
+            resolve(applyFetchedSheetData(data));
+          } catch (cbErr) {
+            resolve({ ok: false, count: 0, reason: "parse-error" });
+          }
+        };
+
+        scriptEl.onerror = function () {
+          clearTimeout(timer);
+          cleanup();
+          resolve({ ok: false, count: 0, reason: "script-load-error" });
+        };
+
+        scriptEl.src = `${fetchUrl}&callback=${encodeURIComponent(cbName)}`;
+        document.body.appendChild(scriptEl);
+      });
+    }
+
+    async function manualSyncFromGoogleSheets() {
+      setStudioStatus("SYNCING REGISTRY RECORDS FROM GOOGLE SHEETS...", "#fcd34d");
+      const res = await fetchRegistryFromGoogleSheets();
+      if (res && res.ok) {
+        setStudioStatus(`SYNCED ${res.count} REGISTRY RECORD(S) FROM GOOGLE SHEETS.`, "#6ee7b7");
+      } else {
+        setStudioStatus(`COULD NOT SYNC FROM GOOGLE SHEETS (${enforceCapitalizationExceptUrl((res && res.reason) || "ERROR")}).`, "#fca5a5");
+      }
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+      const targetSec = document.getElementById("view-" + viewName);
+      if (targetSec) targetSec.classList.add("active");
+
+      const homeBtn = document.getElementById("navHomeBtn");
+      if (homeBtn) homeBtn.classList.toggle("active", viewName === "home");
+
+      const standardsBtn = document.getElementById("navStandardsBtn");
+      if (standardsBtn) standardsBtn.classList.toggle("active", viewName === "standards");
+
+      const submissionsBtn = document.getElementById("navSubmissionsBtn");
+      if (submissionsBtn) submissionsBtn.classList.toggle("active", viewName === "submissions");
+
+      if (viewName === "verify") {
+        renderVerifyRecord(currentVerifyCert);
+      } else if (viewName === "studio") {
+        syncStudioLabelsFromInputs();
+        renderLedger();
+        if (sheetsWebhook) {
+          fetchRegistryFromGoogleSheets();
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openStudioOrPrompt() {
+      if (devUnlocked) {
+        switchView("studio");
+        return;
+      }
+      const passInput = document.getElementById("devPassInput");
+      const errEl = document.getElementById("devAuthError");
+      const modal = document.getElementById("devAuthModal");
+      if (passInput) passInput.value = "";
+      if (errEl) errEl.textContent = "";
+      if (modal) modal.classList.add("open");
+      if (passInput) setTimeout(() => passInput.focus(), 40);
+    }
+
+    function closeDevModal() {
+      const modal = document.getElementById("devAuthModal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    function lockDevStudio() {
+      devUnlocked = false;
+      switchView("home");
+    }
+
+    const devAuthFormEl = document.getElementById("devAuthForm");
+    if (devAuthFormEl) {
+      devAuthFormEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const passInput = document.getElementById("devPassInput");
+        const errEl = document.getElementById("devAuthError");
+        const entered = passInput ? passInput.value.trim() : "";
+
+        if (entered === DEV_PASSCODE) {
+          devUnlocked = true;
+          if (errEl) errEl.textContent = "";
+          closeDevModal();
+          switchView("studio");
+        } else if (errEl) {
+          errEl.textContent = "Invalid developer password.";
+        }
+      });
+    }
+
+    const devAuthModalEl = document.getElementById("devAuthModal");
+    if (devAuthModalEl) {
+      devAuthModalEl.addEventListener("click", function (e) {
+        if (e.target === devAuthModalEl) {
+          closeDevModal();
+        }
+      });
+    }
+
+    const verifySearchFormEl = document.getElementById("verifySearchForm");
+    if (verifySearchFormEl) {
+      verifySearchFormEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const certInput = document.getElementById("verifyCertInput");
+        renderVerifyRecord(certInput ? certInput.value : currentVerifyCert);
+      });
+    }
+
+    document.querySelectorAll(".sample-pill").forEach(pill => {
+      pill.addEventListener("click", function () {
+        const certCode = pill.dataset.cert || "";
+        const certInput = document.getElementById("verifyCertInput");
+        if (certInput) certInput.value = certCode;
+        renderVerifyRecord(certCode);
+      });
+    });
+
+    ["edCert", "edSet", "edTitle", "edParallel", "edSubgrades"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", syncStudioLabelsFromInputs);
+      }
+    });
+
+    const edGradeNumEl = document.getElementById("edGradeNum");
+    if (edGradeNumEl) {
+      edGradeNumEl.addEventListener("input", function () {
+        edGradeNumEl.dataset.manual = "true";
+        syncStudioLabelsFromInputs();
+      });
+    }
+
+    const edGradeLabelEl = document.getElementById("edGradeLabel");
+    if (edGradeLabelEl) {
+      edGradeLabelEl.addEventListener("input", function () {
+        edGradeLabelEl.dataset.manual = "true";
+        syncStudioLabelsFromInputs();
+      });
+    }
+
+    function printStudioSlabLabel() {
+      syncStudioLabelsFromInputs();
+      const labelPairEl = document.getElementById("studioEditableLabels");
+      if (!labelPairEl) return;
+
+      const cleanupPrintState = () => {
+        document.body.classList.remove("printing-studio-label");
+        window.removeEventListener("afterprint", cleanupPrintState);
+      };
+
+      document.body.classList.add("printing-studio-label");
+      window.addEventListener("afterprint", cleanupPrintState);
+
+      try {
+        window.focus();
+        window.print();
+        setTimeout(cleanupPrintState, 1200);
+        setStudioStatus("PRINT DIALOG OPENED FOR FRONT & BACK SLAB LABELS.", "#6ee7b7");
+      } catch (err) {
+        cleanupPrintState();
+        const printWin = window.open("", "_blank", "width=820,height=640");
+        if (printWin) {
+          const computedStyles = Array.from(document.querySelectorAll("style"))
+            .map(s => s.innerHTML)
+            .join("\n");
+          const tierAttr = document.body.getAttribute("data-tier") || "black";
+          printWin.document.open();
+          printWin.document.write(`
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8" />
+              <title>ACE SLAB CO. - Printable Slab Labels</title>
+              <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@500;600;700&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+              <style>
+                ${computedStyles}
+                body { background: #ffffff !important; padding: 20px; }
+                body::before { display: none !important; }
+                .label-caption { color: #111827 !important; }
+              </style>
+            </head>
+            <body data-tier="${tierAttr}">
+              ${labelPairEl.outerHTML}
+              <script>
+                window.onload = function() {
+                  setTimeout(function() {
+                    window.print();
+                  }, 250);
+                };
+              <\/script>
+            </body>
+            </html>
+          `);
+          printWin.document.close();
+          setStudioStatus("OPENED PRINTABLE LABEL SHEET IN NEW WINDOW.", "#6ee7b7");
+        } else {
+          setStudioStatus("POPUP BLOCKER PREVENTED PRINT SHEET. ALLOW POPUPS OR USE BROWSER PRINT.", "#fcd34d");
+        }
+      }
+    }
+
+    function formatGradeDateOnly(rawDate) {
+      const cleaned = enforceCapitalizationExceptUrl(rawDate || "2026-11-28").trim();
+      if (!cleaned) return "2026-11-28";
+
+      const isoMatch = cleaned.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+
+      const jsDateMatch = cleaned.match(/^[A-Z]{3}\s+([A-Z]{3}\s+\d{1,2}\s+\d{4})/);
+      if (jsDateMatch) return jsDateMatch[1];
+
+      const stripped = cleaned.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?.*$/, "").trim();
+      return stripped || cleaned;
+    }
+
+    function renderVerifyRecord(certQuery) {
+      const clean = normalizeCert(certQuery);
+      const paddedClean = /^\d+$/.test(clean) && clean.length < 8 ? clean.padStart(8, "0") : clean;
+      const rec = registry[clean] || registry[paddedClean];
+      const notFound = document.getElementById("verifyNotFound");
+      const block = document.getElementById("verifyResultBlock");
+
+      document.querySelectorAll(".sample-pill").forEach(btn => {
+        btn.classList.toggle("active", normalizeCert(btn.dataset.cert) === clean);
+      });
+
+      if (!rec) {
+        notFound.style.display = "block";
+        block.style.display = "none";
+        return;
+      }
+
+      currentVerifyCert = normalizeCert(rec.cert) || paddedClean;
+      notFound.style.display = "none";
+      block.style.display = "block";
+
+      const subs = [rec.centering, rec.corners, rec.edges, rec.surface].map(s => enforceCapitalizationExceptUrl(s));
+      const tier = tierFromGrade(rec.grade, subs);
+      document.body.setAttribute("data-tier", tier);
+      applyLabelGradeTheme(
+        document.getElementById("pubFrontLabel"),
+        document.getElementById("pubBackLabel"),
+        rec.grade,
+        tier,
+        subs
+      );
+
+      const isStolen = rec.status === "DEACTIVATED";
+      const badge = document.getElementById("verifyStatusBadge");
+      badge.classList.toggle("stolen", isStolen);
+      badge.textContent = isStolen ? "\u2715 DEACTIVATED SLAB" : "\u2713 VERIFIED AUTHENTIC SLAB";
+      document.getElementById("verifyStolenAlert").style.display = isStolen ? "block" : "none";
+
+      document.getElementById("verifyCertHeading").textContent = "CERT #" + enforceCapitalizationExceptUrl(rec.cert);
+      document.getElementById("pubFlCert").textContent = "#" + enforceCapitalizationExceptUrl(rec.cert);
+      document.getElementById("pubFlSet").textContent = enforceCapitalizationExceptUrl(rec.set);
+      document.getElementById("pubFlTitle").textContent = enforceCapitalizationExceptUrl(rec.title);
+      document.getElementById("pubFlParallel").textContent = enforceCapitalizationExceptUrl(rec.parallel);
+
+      document.getElementById("pubSubC").textContent = subs[0];
+      document.getElementById("pubSubCo").textContent = subs[1];
+      document.getElementById("pubSubE").textContent = subs[2];
+      document.getElementById("pubSubS").textContent = subs[3];
+
+      document.getElementById("pubFlGrade").textContent = enforceCapitalizationExceptUrl(formatGradeScoreDisplay(rec.grade));
+      document.getElementById("pubFlLabel").textContent = enforceCapitalizationExceptUrl(rec.gradeLabel);
+
+      document.getElementById("pubBlCert").textContent = "CERT #" + enforceCapitalizationExceptUrl(rec.cert);
+      document.getElementById("pubBlUrl").textContent = formatBackLabelUrl(rec.cert);
+      document.getElementById("pubBlQrImg").src = qrUrlForCert(rec.cert, rec.qrNonce);
+
+      document.getElementById("pubMetaDate").textContent = formatGradeDateOnly(rec.date || "2026-11-28");
+      document.getElementById("pubMetaPop").textContent = enforceCapitalizationExceptUrl(rec.pop || "1");
+      document.getElementById("pubMetaHolder").textContent = enforceCapitalizationExceptUrl(rec.holder || "ULTRASONIC UV");
+      document.getElementById("pubMetaStatus").textContent = enforceCapitalizationExceptUrl(rec.status || "ACTIVE");
+
+      const frontImgEl = document.getElementById("pubFrontCardImg");
+      const frontEmptyEl = document.getElementById("pubFrontCardEmpty");
+      const frontSrc = normalizeImageUrlValue(rec.frontImage || rec.front_image || "");
+      if (frontImgEl && frontEmptyEl) {
+        if (frontSrc) {
+          frontImgEl.onerror = function () {
+            frontImgEl.removeAttribute("src");
+            frontImgEl.style.display = "none";
+            frontEmptyEl.style.display = "block";
+            frontEmptyEl.textContent = "Front card image URL could not be loaded.";
+          };
+          frontImgEl.src = frontSrc;
+          frontImgEl.style.display = "block";
+          frontEmptyEl.style.display = "none";
+        } else {
+          frontImgEl.onerror = null;
+          frontImgEl.removeAttribute("src");
+          frontImgEl.style.display = "none";
+          frontEmptyEl.style.display = "block";
+          frontEmptyEl.textContent = "No front card image URL set for this slab.";
+        }
+      }
+
+      const backImgEl = document.getElementById("pubBackCardImg");
+      const backEmptyEl = document.getElementById("pubBackCardEmpty");
+      const backSrc = normalizeImageUrlValue(rec.backImage || rec.back_image || "");
+      if (backImgEl && backEmptyEl) {
+        if (backSrc) {
+          backImgEl.onerror = function () {
+            backImgEl.removeAttribute("src");
+            backImgEl.style.display = "none";
+            backEmptyEl.style.display = "block";
+            backEmptyEl.textContent = "Back card image URL could not be loaded.";
+          };
+          backImgEl.src = backSrc;
+          backImgEl.style.display = "block";
+          backEmptyEl.style.display = "none";
+        } else {
+          backImgEl.onerror = null;
+          backImgEl.removeAttribute("src");
+          backImgEl.style.display = "none";
+          backEmptyEl.style.display = "block";
+          backEmptyEl.textContent = "No back card image URL set for this slab.";
+        }
+      }
+    }
+
+    function syncStudioLabelsFromInputs() {
+      const certInputEl = document.getElementById("edCert");
+      const rawCertInput = certInputEl ? certInputEl.value : "00010488";
+      const upperCertInput = enforceCapitalizationExceptUrl(rawCertInput);
+      if (certInputEl && certInputEl.value !== upperCertInput) {
+        certInputEl.value = upperCertInput;
+      }
+
+      const certClean = normalizeCert(upperCertInput) || "00010488";
+      const isDup = isDuplicateCertNumber(certClean);
+      const submitBtn = document.getElementById("submitToRegistryBtn");
+      if (submitBtn) {
+        submitBtn.disabled = isDup;
+        submitBtn.style.opacity = isDup ? "0.45" : "1";
+        submitBtn.style.cursor = isDup ? "not-allowed" : "pointer";
+      }
+      if (isDup) {
+        setStudioStatus(`BLOCKED: Certificate #${certClean} already exists in the registry. Duplicate certificate numbers are not allowed.`, "#fca5a5");
+      }
+
+      const gradeNumInputEl = document.getElementById("edGradeNum");
+      const upperGradeInput = enforceCapitalizationExceptUrl(gradeNumInputEl ? gradeNumInputEl.value : "10");
+      if (gradeNumInputEl && gradeNumInputEl.value !== upperGradeInput) {
+        gradeNumInputEl.value = upperGradeInput;
+      }
+      const rawGradeInput = upperGradeInput.trim() || "10";
+      const gradeNum = enforceCapitalizationExceptUrl(formatGradeScoreDisplay(rawGradeInput));
+
+      const subInputEl = document.getElementById("edSubgrades");
+      const upperSubInput = enforceCapitalizationExceptUrl(subInputEl ? subInputEl.value : "10, 10, 10, 10");
+      if (subInputEl && subInputEl.value !== upperSubInput) {
+        subInputEl.value = upperSubInput;
+      }
+      const subs = upperSubInput.split(",").map(s => enforceCapitalizationExceptUrl(s.trim() || "10"));
+
+      let effectiveGradeNum = gradeNum;
+      if (gradeNumInputEl && gradeNumInputEl.dataset.manual !== "true") {
+        const computedGrade = enforceCapitalizationExceptUrl(computeGradeFromSubgrades(subs));
+        if (gradeNumInputEl.value !== computedGrade) {
+          gradeNumInputEl.value = computedGrade;
+        }
+        effectiveGradeNum = computedGrade;
+      }
+
+      const tier = tierFromGrade(effectiveGradeNum, subs);
+
+      const gradeLabelInputEl = document.getElementById("edGradeLabel");
+      const autoLabel = enforceCapitalizationExceptUrl(labelFromGrade(effectiveGradeNum));
+      if (gradeLabelInputEl) {
+        if (gradeLabelInputEl.dataset.manual !== "true") {
+          gradeLabelInputEl.value = autoLabel;
+        } else {
+          const upperLbl = enforceCapitalizationExceptUrl(gradeLabelInputEl.value);
+          if (gradeLabelInputEl.value !== upperLbl) gradeLabelInputEl.value = upperLbl;
+        }
+      }
+      const gradeLabel = enforceCapitalizationExceptUrl((gradeLabelInputEl ? gradeLabelInputEl.value.trim() : "") || autoLabel);
+
+      const setInputEl = document.getElementById("edSet");
+      const titleInputEl = document.getElementById("edTitle");
+      const parallelInputEl = document.getElementById("edParallel");
+
+      if (setInputEl) {
+        const u = enforceCapitalizationExceptUrl(setInputEl.value);
+        if (setInputEl.value !== u) setInputEl.value = u;
+      }
+      if (titleInputEl) {
+        const u = enforceCapitalizationExceptUrl(titleInputEl.value);
+        if (titleInputEl.value !== u) titleInputEl.value = u;
+      }
+      if (parallelInputEl) {
+        const u = enforceCapitalizationExceptUrl(parallelInputEl.value);
+        if (parallelInputEl.value !== u) parallelInputEl.value = u;
+      }
+
+      const setVal = enforceCapitalizationExceptUrl((setInputEl ? setInputEl.value.trim() : "") || "ASC CERTIFIED");
+      const titleVal = enforceCapitalizationExceptUrl((titleInputEl ? titleInputEl.value.trim() : "") || "CARD SPECIMEN");
+      const parallelVal = enforceCapitalizationExceptUrl((parallelInputEl ? parallelInputEl.value.trim() : "") || "BASE");
+
+      document.body.setAttribute("data-tier", tier);
+      applyLabelGradeTheme(
+        document.getElementById("edFrontLabel"),
+        document.getElementById("edBackLabel"),
+        effectiveGradeNum,
+        tier,
+        subs
+      );
+
+      document.getElementById("edFlCert").textContent = "#" + certClean;
+      document.getElementById("edFlSet").textContent = setVal;
+      document.getElementById("edFlTitle").textContent = titleVal;
+      document.getElementById("edFlParallel").textContent = parallelVal;
+      document.getElementById("edSubC").textContent = subs[0] || "10";
+      document.getElementById("edSubCo").textContent = subs[1] || "10";
+      document.getElementById("edSubE").textContent = subs[2] || "10";
+      document.getElementById("edSubS").textContent = subs[3] || "10";
+      document.getElementById("edFlGrade").textContent = effectiveGradeNum;
+      document.getElementById("edFlLabel").textContent = gradeLabel;
+
+      document.getElementById("edBlCert").textContent = "CERT #" + certClean;
+      document.getElementById("edBlUrl").textContent = formatBackLabelUrl(certClean);
+      const nonceInput = document.getElementById("edQrNonce");
+      if (nonceInput) {
+        if (!studioQrNonce) studioQrNonce = generateUniqueQrNonce();
+        nonceInput.value = studioQrNonce;
+      }
+      document.getElementById("edBlQrImg").src = qrUrlForCert(certClean, studioQrNonce);
+    }
+
+    function setStudioStatus(msg, colorHex) {
+      const el = document.getElementById("studioStatusMsg");
+      if (!el) return;
+      el.style.color = colorHex || "#6ee7b7";
+      el.textContent = enforceCapitalizationExceptUrl(msg);
+    }
+
+    async function sendToSheetsWebhook(payload) {
+      const url = (sheetsWebhook || "").trim();
+      if (!url) return { ok: false, reason: "no-url" };
+      if (!navigator.onLine) return { ok: false, reason: "offline" };
+
+      const actionType = (payload && payload.action) ? String(payload.action) : "ADD_CARD";
+      const rec = (payload && payload.record) ? payload.record : payload;
+      const certVal = (payload && payload.cert) || (rec && rec.cert) || "";
+      const statusVal = (payload && payload.status) || (rec && rec.status) || "ACTIVE";
+      const frontImgUrl = normalizeImageUrlValue((rec && (rec.frontImage || rec.front_image)) || (payload && (payload.frontImage || payload.front_image)) || "");
+      const backImgUrl = normalizeImageUrlValue((rec && (rec.backImage || rec.back_image)) || (payload && (payload.backImage || payload.back_image)) || "");
+
+      const enrichedPayload = Object.assign({}, payload, {
+        frontImage: frontImgUrl,
+        backImage: backImgUrl,
+        front_image: frontImgUrl,
+        back_image: backImgUrl,
+        record: rec ? Object.assign({}, rec, {
+          frontImage: frontImgUrl,
+          backImage: backImgUrl,
+          front_image: frontImgUrl,
+          back_image: backImgUrl
+        }) : rec
+      });
+
+      if (actionType === "UPDATE_STATUS") {
+        const statusParams = new URLSearchParams({
+          action: "UPDATE_STATUS",
+          cert: certVal,
+          status: statusVal,
+          frontImage: frontImgUrl,
+          backImage: backImgUrl,
+          front_image: frontImgUrl,
+          back_image: backImgUrl,
+          t: String(Date.now())
+        });
+        const sep = url.includes("?") ? "&" : "?";
+        try {
+          await fetch(`${url}${sep}${statusParams.toString()}`, {
+            method: "GET",
+            mode: "no-cors",
+            redirect: "follow"
+          });
+        } catch (e) {}
+        try {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(enrichedPayload)
+          });
+          return { ok: true, mode: "status-dual" };
+        } catch (err) {
+          return { ok: true, mode: "status-get" };
+        }
+      }
+
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(enrichedPayload)
+        });
+        return { ok: true, mode: "post" };
+      } catch (err) {
+        try {
+          const params = new URLSearchParams({
+            action: actionType,
+            cert: certVal,
+            set: rec.set || "",
+            title: rec.title || "",
+            parallel: rec.parallel || "",
+            centering: rec.centering || "",
+            corners: rec.corners || "",
+            edges: rec.edges || "",
+            surface: rec.surface || "",
+            grade: rec.grade || "",
+            gradeLabel: rec.gradeLabel || "",
+            tier: rec.tier || "",
+            date: rec.date || "",
+            pop: rec.pop || "1",
+            holder: rec.holder || "ULTRASONIC UV",
+            status: rec.status || "ACTIVE",
+            qrNonce: rec.qrNonce || "",
+            frontImage: frontImgUrl,
+            backImage: backImgUrl,
+            front_image: frontImgUrl,
+            back_image: backImgUrl,
+            t: String(Date.now())
+          });
+          const sep = url.includes("?") ? "&" : "?";
+          await fetch(`${url}${sep}${params.toString()}`, {
+            method: "GET",
+            mode: "no-cors",
+            redirect: "follow"
+          });
+          return { ok: true, mode: "get-fallback" };
+        } catch (getErr) {
+          return { ok: false, reason: "network-error" };
+        }
+      }
+    }
+
+    async function submitCardToRegistry() {
+      const cleanCert = normalizeCert(document.getElementById("edCert")?.value);
+      const titleVal = enforceCapitalizationExceptUrl((document.getElementById("edTitle")?.value || "").trim());
+      if (!cleanCert || !titleVal) {
+        setStudioStatus("PLEASE PROVIDE A VALID CERTIFICATE # AND CARD TITLE.", "#fca5a5");
+        return;
+      }
+
+      if (isDuplicateCertNumber(cleanCert)) {
+        setStudioStatus(`DUPLICATE BLOCKED: CERTIFICATE #${cleanCert} ALREADY EXISTS IN THE REGISTRY.`, "#fca5a5");
+        return;
+      }
+
+      const subs = (document.getElementById("edSubgrades")?.value || "10, 10, 10, 10")
+        .split(",")
+        .map(s => enforceCapitalizationExceptUrl(s.trim() || "10"));
+      const rawGradeVal = enforceCapitalizationExceptUrl((document.getElementById("edGradeNum")?.value || "10").trim() || "10");
+      const gradeVal = enforceCapitalizationExceptUrl(formatGradeScoreDisplay(rawGradeVal));
+      const setVal = enforceCapitalizationExceptUrl((document.getElementById("edSet")?.value || "ASC CERTIFIED").trim());
+      const parallelVal = enforceCapitalizationExceptUrl((document.getElementById("edParallel")?.value || "STANDARD ISSUE").trim());
+      const gradeLabelInput = (document.getElementById("edGradeLabel")?.value || "").trim();
+      const frontUrlVal = normalizeImageUrlValue((document.getElementById("edFrontPhotoUrl")?.value || studioFrontImageData || ""));
+      const backUrlVal = normalizeImageUrlValue((document.getElementById("edBackPhotoUrl")?.value || studioBackImageData || ""));
+
+      const record = {
+        cert: cleanCert,
+        set: setVal,
+        title: titleVal,
+        parallel: parallelVal,
+        centering: subs[0] || gradeVal,
+        corners: subs[1] || gradeVal,
+        edges: subs[2] || gradeVal,
+        surface: subs[3] || gradeVal,
+        grade: gradeVal,
+        gradeLabel: enforceCapitalizationExceptUrl(gradeLabelInput || labelFromGrade(gradeVal)),
+        tier: tierFromGrade(gradeVal, subs),
+        date: enforceCapitalizationExceptUrl(new Date().toISOString().slice(0, 10)),
+        pop: "1",
+        holder: "ULTRASONIC UV",
+        status: "ACTIVE",
+        qrNonce: studioQrNonce || generateUniqueQrNonce(),
+        frontImage: frontUrlVal,
+        backImage: backUrlVal,
+        front_image: frontUrlVal,
+        back_image: backUrlVal
+      };
+
+      registry[cleanCert] = record;
+      saveRegistry();
+      renderLedger();
+
+      const nextCert = getNextCertNumber();
+      studioQrNonce = generateUniqueQrNonce();
+      clearCardPhoto("front");
+      clearCardPhoto("back");
+      const certInputEl = document.getElementById("edCert");
+      if (certInputEl) certInputEl.value = nextCert;
+      syncStudioLabelsFromInputs();
+
+      const payload = {
+        action: "ADD_CARD",
+        submittedAt: new Date().toISOString(),
+        frontImage: frontUrlVal,
+        backImage: backUrlVal,
+        front_image: frontUrlVal,
+        back_image: backUrlVal,
+        record
+      };
+
+      const res = await sendToSheetsWebhook(payload);
+      if (res.ok) {
+        setStudioStatus(`CERT #${cleanCert} SAVED & SENT TO GOOGLE SHEETS. NEXT CERT #${nextCert} WITH NEW QR (${studioQrNonce}) READY.`, "#6ee7b7");
+      } else {
+        sheetQueue.push(payload);
+        saveQueue();
+        if (res.reason === "no-url") {
+          setStudioStatus(`CERT #${cleanCert} SAVED LOCALLY & QUEUED (NO WEB APP URL SET). NEXT CERT #${nextCert} READY.`, "#fcd34d");
+        } else {
+          setStudioStatus(`CERT #${cleanCert} SAVED LOCALLY & QUEUED (${enforceCapitalizationExceptUrl(res.reason)}). NEXT CERT #${nextCert} READY.`, "#fcd34d");
+        }
+      }
+    }
+
+    function saveWebhookSetting() {
+      sheetsWebhook = (document.getElementById("sheetsWebhookUrl")?.value || "").trim();
+      localStorage.setItem(WEBHOOK_KEY, sheetsWebhook);
+      setStudioStatus(sheetsWebhook ? "Google Sheets Web App URL saved." : "Google Sheets Web App URL cleared.", "#6ee7b7");
+      if (sheetsWebhook && sheetQueue.length > 0) {
+        flushSheetQueue();
+      }
+    }
+
+    async function flushSheetQueue() {
+      if (!sheetQueue.length) {
+        setStudioStatus("No queued records waiting to sync.", "#fcd34d");
+        return;
+      }
+      if (!sheetsWebhook) {
+        setStudioStatus(`Saved ${sheetQueue.length} item(s) locally. Enter a Google Apps Script Web App URL first.`, "#fcd34d");
+        return;
+      }
+      const remaining = [];
+      let synced = 0;
+      for (const item of sheetQueue) {
+        const r = await sendToSheetsWebhook(item);
+        if (r.ok) synced++;
+        else remaining.push(item);
+      }
+      sheetQueue = remaining;
+      saveQueue();
+      setStudioStatus(`Synced ${synced} record(s) to Google Sheets (${remaining.length} remaining).`, remaining.length ? "#fcd34d" : "#6ee7b7");
+    }
+
+    function downloadRegistryCsv() {
+      const cols = ["cert", "set", "title", "parallel", "centering", "corners", "edges", "surface", "grade", "gradeLabel", "tier", "date", "pop", "status", "frontImage", "backImage"];
+      const lines = [cols.join(",")];
+      Object.values(registry).forEach(r => {
+        lines.push(cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ace_slab_co_registry.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function toggleStolenStatus(certKey) {
+      const rec = registry[certKey];
+      if (!rec) return;
+      rec.status = rec.status === "DEACTIVATED" ? "ACTIVE" : "DEACTIVATED";
+      saveRegistry();
+      renderLedger();
+      if (currentVerifyCert === certKey) renderVerifyRecord(certKey);
+
+      const payload = {
+        action: "UPDATE_STATUS",
+        cert: certKey,
+        status: rec.status,
+        submittedAt: new Date().toISOString(),
+        record: rec
+      };
+      const res = await sendToSheetsWebhook(payload);
+      if (res.ok) {
+        setStudioStatus(`CERT #${certKey} STATUS UPDATED TO ${rec.status} IN GOOGLE SHEETS.`, "#6ee7b7");
+      } else {
+        sheetQueue.push(payload);
+        saveQueue();
+        setStudioStatus(`CERT #${certKey} UPDATED LOCALLY & QUEUED FOR SHEETS SYNC.`, "#fcd34d");
+      }
+    }
+
+    function onLedgerSearchInput(val) {
+      ledgerSearchQuery = String(val || "");
+      ledgerCurrentPage = 1;
+      const clearBtn = document.getElementById("ledgerClearSearchBtn");
+      if (clearBtn) {
+        clearBtn.style.display = ledgerSearchQuery.trim() ? "inline-block" : "none";
+      }
+      renderLedger();
+    }
+
+    function clearLedgerSearch() {
+      ledgerSearchQuery = "";
+      ledgerCurrentPage = 1;
+      const inputEl = document.getElementById("ledgerSearchInput");
+      if (inputEl) inputEl.value = "";
+      const clearBtn = document.getElementById("ledgerClearSearchBtn");
+      if (clearBtn) clearBtn.style.display = "none";
+      renderLedger();
+    }
+
+    function onLedgerPageSizeChange(val) {
+      const parsed = parseInt(val, 10);
+      ledgerPageSize = !isNaN(parsed) && parsed > 0 ? parsed : 10;
+      ledgerCurrentPage = 1;
+      renderLedger();
+    }
+
+    function goToLedgerPage(pageNum) {
+      ledgerCurrentPage = Math.max(1, parseInt(pageNum, 10) || 1);
+      renderLedger();
+    }
+
+    function renderLedger() {
+      const container = document.getElementById("studioLedgerList");
+      const paginationBar = document.getElementById("ledgerPaginationBar");
+      const totalCountEl = document.getElementById("ledgerTotalCount");
+      if (!container) return;
+
+      const allEntries = Object.values(registry || {}).slice().reverse();
+      if (totalCountEl) {
+        totalCountEl.textContent = String(allEntries.length);
+      }
+
+      const rawQ = String(ledgerSearchQuery || "").trim().toLowerCase();
+      const normQ = rawQ.replace(/^#/, "");
+      const filtered = !rawQ
+        ? allEntries
+        : allEntries.filter(rec => {
+            const haystack = [
+              rec.cert,
+              "#" + (rec.cert || ""),
+              rec.title,
+              rec.set,
+              rec.parallel,
+              rec.grade,
+              rec.gradeLabel,
+              rec.status,
+              rec.date
+            ]
+              .map(v => String(v || "").toLowerCase())
+              .join(" ");
+            return haystack.includes(rawQ) || (normQ && haystack.includes(normQ));
+          });
+
+      if (!filtered.length) {
+        if (paginationBar) paginationBar.style.display = "none";
+        const emptyMsg = allEntries.length
+          ? `NO REGISTRY RECORDS MATCHING "${enforceCapitalizationExceptUrl(ledgerSearchQuery)}".`
+          : "NO REGISTRY RECORDS FOUND IN SPREADSHEET.";
+        container.innerHTML = `<div style="padding:12px 0;color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:0.74rem;">${emptyMsg}</div>`;
+        return;
+      }
+
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / ledgerPageSize));
+      if (ledgerCurrentPage > totalPages) {
+        ledgerCurrentPage = totalPages;
+      }
+
+      const startIdx = (ledgerCurrentPage - 1) * ledgerPageSize;
+      const endIdx = Math.min(startIdx + ledgerPageSize, totalItems);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      container.innerHTML = pageItems
+        .map(rec => {
+          const safeCert = String(rec.cert || "").replace(/[^a-zA-Z0-9]/g, "");
+          const isDeactivated = rec.status === "DEACTIVATED";
+          const statusColor = isDeactivated ? "#fca5a5" : "#6ee7b7";
+          return `
+            <div class="ledger-item">
+              <div>
+                <strong style="color:#ffffff;">#${safeCert}</strong>
+                <span style="color:var(--text-muted);margin-left:8px;">${enforceCapitalizationExceptUrl(rec.title || "")}</span>
+                <span style="color:var(--text-muted);margin-left:6px;font-size:0.68rem;">(${enforceCapitalizationExceptUrl(rec.set || "")})</span>
+                <span style="color:var(--tier-accent-bright);margin-left:8px;">[${enforceCapitalizationExceptUrl(rec.grade || "10")} ${enforceCapitalizationExceptUrl(rec.gradeLabel || "")}]</span>
+                <span style="color:${statusColor};margin-left:8px;">${enforceCapitalizationExceptUrl(rec.status || "ACTIVE")}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-ghost" onclick="openCertInVerify('${safeCert}')">Inspect</button>
+                <button type="button" class="btn-warn" onclick="toggleStolenStatus('${safeCert}')">${isDeactivated ? "Activate" : "Deactivate"}</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      if (!paginationBar) return;
+
+      if (totalPages <= 1) {
+        paginationBar.style.display = "flex";
+        paginationBar.innerHTML = `<span>SHOWING ${startIdx + 1}&ndash;${endIdx} OF ${totalItems} RECORD(S)</span><span>PAGE 1 OF 1</span>`;
+        return;
+      }
+
+      const pageButtons = [];
+      const maxButtons = 5;
+      let startPage = Math.max(1, ledgerCurrentPage - Math.floor(maxButtons / 2));
+      let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+      if (endPage - startPage + 1 < maxButtons) {
+        startPage = Math.max(1, endPage - maxButtons + 1);
+      }
+
+      pageButtons.push(
+        `<button type="button" class="ledger-page-btn" onclick="goToLedgerPage(${ledgerCurrentPage - 1})" ${ledgerCurrentPage <= 1 ? "disabled" : ""}>&laquo; Prev</button>`
+      );
+
+      if (startPage > 1) {
+        pageButtons.push(`<button type="button" class="ledger-page-btn" onclick="goToLedgerPage(1)">1</button>`);
+        if (startPage > 2) pageButtons.push(`<span style="padding:0 3px;">&hellip;</span>`);
+      }
+
+      for (let p = startPage; p <= endPage; p++) {
+        pageButtons.push(
+          `<button type="button" class="ledger-page-btn ${p === ledgerCurrentPage ? "active" : ""}" onclick="goToLedgerPage(${p})">${p}</button>`
+        );
+      }
+
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) pageButtons.push(`<span style="padding:0 3px;">&hellip;</span>`);
+        pageButtons.push(`<button type="button" class="ledger-page-btn" onclick="goToLedgerPage(${totalPages})">${totalPages}</button>`);
+      }
+
+      pageButtons.push(
+        `<button type="button" class="ledger-page-btn" onclick="goToLedgerPage(${ledgerCurrentPage + 1})" ${ledgerCurrentPage >= totalPages ? "disabled" : ""}>Next &raquo;</button>`
+      );
+
+      paginationBar.style.display = "flex";
+      paginationBar.innerHTML = `
+        <span>SHOWING ${startIdx + 1}&ndash;${endIdx} OF ${totalItems} RECORD(S)</span>
+        <div class="ledger-page-btns">${pageButtons.join("")}</div>
+      `;
+    }
+
+    const ASC_GRADING_STANDARDS = [
+      {
+        grade: "Black Label 10",
+        tierTag: "GEM Tier",
+        centering: "Dead-even 50/50 alignment on all front borders, with back margins measuring 55/45 or cleaner.",
+        corners: "Razor-sharp to the unaided eye and essentially spotless even when inspected closely under magnification.",
+        edges: "Clean, uniform card borders with zero visible wear to the naked eye and near-zero flaws under close inspection.",
+        surface: "Free of print specks, focus or registration shifts, scratches, and metallic print streaks, with rich, intact color."
+      },
+      {
+        grade: "Gem Mint 9.5",
+        tierTag: "GEM MINT Tier",
+        centering: "Front alignment within 55/45 in both directions and back borders at 60/40 or better.",
+        corners: "Crisp to the naked eye, permitting only minimal corner imperfections seen under magnification.",
+        edges: "Appears virtually untouched to the naked eye, allowing only tiny micro-specks when examined closely.",
+        surface: "Looks clean to the naked eye with only faint factory print details under magnification; vibrant color without focus or registration errors, scratches, or metallic lines."
+      },
+      {
+        grade: "Mint 9",
+        tierTag: "Mint Tier",
+        centering: "Front centered within 55/45 both ways and back margins at 70/30 or better.",
+        corners: "Sharp upon close look, with light corner touch permitted under everyday inspection.",
+        edges: "Clean overall borders to the unaided eye, allowing minor border edge specks that do not distract.",
+        surface: "May show a few light print flecks or a single small spot, slight focus/color variance, crisp gloss with at most one or two barely visible light scratches, and a single faint metallic line."
+      },
+      {
+        grade: "Near Mint / Mint 8",
+        tierTag: "NM-MT Tier",
+        centering: "Front borders within 60/40 or better both ways and back alignment at 80/20 or better.",
+        corners: "Clean to the naked eye, with slight softness or minor wear visible upon closer scrutiny.",
+        edges: "Mostly smooth perimeter edges, allowing small edge specks noticeable to the unaided eye.",
+        surface: "Several light print spots, minor focus or color softness, steady gloss with light surface scratches seen on close inspection, or a subtle metallic print line."
+      },
+      {
+        grade: "Near Mint 7",
+        tierTag: "NM Tier",
+        centering: "Front margins within 65/35 or better both ways and back at 90/10 or better; very light diamond tilt permitted.",
+        corners: "Light wear on up to three corners is acceptable.",
+        edges: "Mild edge softness, light chipping, or tiny edge nicks are allowed.",
+        surface: "A few visible print spots or light speckling, mild focus/color drift, faint border tinting, a very light back wax mark, solid gloss with light scratches on inspection, and a few metallic lines."
+      },
+      {
+        grade: "Excellent / Mint 6",
+        tierTag: "EX-MT Tier",
+        centering: "Front borders within 70/30 or better both ways and back within 95/5 or better; slight diamond cut allowed.",
+        corners: "Softened tips without corner dings or frayed layers.",
+        edges: "Moderate edge wear, light border chipping, or minor nicks are permitted.",
+        surface: "Visible print spots, mild color/focus or border aging, light wax or subtle ink marks, mostly intact gloss with light scratches (no scuffing), and noticeable metallic lines."
+      },
+      {
+        grade: "Excellent 5",
+        tierTag: "EX Tier",
+        centering: "Front alignment within 75/25 or better both ways and back at 95/5 or better; slight diamond cutting permitted.",
+        corners: "All four corners may show rounding/wear, along with a touch of edge nicking or one small ding.",
+        edges: "Noticeable border wear and light chipping or slight nicks, without card-stock splitting/layering.",
+        surface: "Clear print spots, mild color/focus softness, light border aging, minor wax or faint ink marks, partial gloss loss with light scratches, and no scuffing."
+      },
+      {
+        grade: "Very Good / Excellent 4",
+        tierTag: "VG-EX Tier",
+        centering: "Front margins within 80/20 or better both ways and back within 100/0; moderate diamond cut allowed.",
+        corners: "Light corner nicking or slight stock separation, or moderate corner dings permitted.",
+        edges: "Clear chipping or nicks along the edges, with light stock layering possible.",
+        surface: "Heavy print spots, fine creases, moderate color/focus shifts, moderate border aging or wax, faint ink/tape marks, noticeable gloss loss, and light scuffing or a hairline surface paper break."
+      },
+      {
+        grade: "Very Good 3",
+        tierTag: "VG Tier",
+        centering: "Front within 85/15 or better both ways and back within 100/0; moderate diamond cutting allowed.",
+        corners: "Mildly rounded or clearly nicked corners with slight layering permitted.",
+        edges: "Heavy edge nicks, moderate stock separation, or substantial edge chipping permitted.",
+        surface: "Heavy print spots, light creases, clear color/focus or border aging, clear wax marks, light ink/tape marks, minimal remaining gloss, and light scuffing or a small tear."
+      },
+      {
+        grade: "Good 2",
+        tierTag: "GD Tier",
+        centering: "Front within 90/10 or better both ways and back up to 100/0 or off-center/offcut; clear diamond cut allowed.",
+        corners: "Clearly rounded or heavily nicked corners accompanied by moderate stock layering.",
+        edges: "Extensive chipping, heavy nicks, or pronounced stock layering.",
+        surface: "Severe print spots, clear creases, marked color/focus or border aging, heavy wax, moderate ink/tape marks, dull finish with little to no gloss, and noticeable scuffing or a clear tear."
+      },
+      {
+        grade: "Poor 1",
+        tierTag: "PR Tier",
+        centering: "Up to 100/0 or offcut on front or back, with heavy diamond cutting allowed.",
+        corners: "Heavily worn/rounded or deeply nicked corners with clear stock layering.",
+        edges: "Severe chipping, heavy nicks, or heavy stock separation throughout.",
+        surface: "Heavy print spots, deep creases, severe color/focus or border aging, heavy staining, complete loss of original gloss, and heavy scuffing or a major tear."
+      }
+    ];
+
+    function renderGradingStandards() {
+      const container = document.getElementById("gradingStandardsList");
+      if (!container) return;
+
+      container.innerHTML = ASC_GRADING_STANDARDS.map(item => `
+        <article class="standard-tier-card">
+          <div class="standard-tier-header">
+            <h2 class="standard-tier-name">${item.grade}</h2>
+            <span class="standard-tier-badge">${item.tierTag}</span>
+          </div>
+          <div class="standard-metrics-grid">
+            <div class="standard-metric-box">
+              <div class="standard-metric-label">Centering</div>
+              <p class="standard-metric-text">${item.centering}</p>
+            </div>
+            <div class="standard-metric-box">
+              <div class="standard-metric-label">Corners</div>
+              <p class="standard-metric-text">${item.corners}</p>
+            </div>
+            <div class="standard-metric-box">
+              <div class="standard-metric-label">Edges</div>
+              <p class="standard-metric-text">${item.edges}</p>
+            </div>
+            <div class="standard-metric-box">
+              <div class="standard-metric-label">Surface</div>
+              <p class="standard-metric-text">${item.surface}</p>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    (async function init() {
+      try {
+        const saved = localStorage.getItem(REGISTRY_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === "object") registry = parsed;
+        }
+      } catch (e) {}
+
+      try {
+        const savedQ = localStorage.getItem(QUEUE_KEY);
+        if (savedQ) {
+          const parsedQ = JSON.parse(savedQ);
+          if (Array.isArray(parsedQ)) sheetQueue = parsedQ;
+        }
+      } catch (e) {}
+
+      let requestedCert = "";
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const certParam = params.get("cert");
+        if (certParam) {
+          requestedCert = normalizeCert(certParam);
+          currentVerifyCert = requestedCert || currentVerifyCert;
+        }
+      } catch (e) {}
+
+      const siteUrlInputEl = document.getElementById("publicSiteUrlInput");
+      if (siteUrlInputEl) siteUrlInputEl.value = publicSiteBaseUrl;
+      updateQrOriginWarning();
+
+      document.getElementById("sheetsWebhookUrl").value = sheetsWebhook;
+      saveQueue();
+      renderGradingStandards();
+
+      if (requestedCert) {
+        switchView("verify");
+        const notFoundEl = document.getElementById("verifyNotFound");
+        const blockEl = document.getElementById("verifyResultBlock");
+        const paddedReq = /^\d+$/.test(requestedCert) && requestedCert.length < 8 ? requestedCert.padStart(8, "0") : requestedCert;
+        if (!registry[requestedCert] && !registry[paddedReq] && sheetsWebhook) {
+          if (blockEl) blockEl.style.display = "none";
+          if (notFoundEl) {
+            notFoundEl.style.display = "block";
+            notFoundEl.style.color = "#fcd34d";
+            notFoundEl.innerHTML = `LOADING CERTIFICATE #${paddedReq} FROM OFFICIAL REGISTRY...`;
+          }
+        }
+      }
+
+      document.getElementById("verifyCertInput").value = currentVerifyCert;
+      if (!requestedCert || registry[requestedCert] || registry[requestedCert.padStart(8, "0")]) {
+        renderVerifyRecord(currentVerifyCert);
+      }
+
+      const edCertInit = document.getElementById("edCert");
+      if (edCertInit && isDuplicateCertNumber(edCertInit.value)) {
+        edCertInit.value = getNextCertNumber();
+      }
+      studioQrNonce = generateUniqueQrNonce();
+      syncStudioLabelsFromInputs();
+      renderLedger();
+
+      if (sheetsWebhook) {
+        const syncRes = await fetchRegistryFromGoogleSheets();
+        if (requestedCert) {
+          renderVerifyRecord(requestedCert);
+          const notFoundEl = document.getElementById("verifyNotFound");
+          if (notFoundEl && notFoundEl.style.display !== "none") {
+            notFoundEl.style.color = "#fca5a5";
+            const detail = syncRes && syncRes.ok
+              ? `Checked Google Sheet (${syncRes.totalRows || 0} row(s) found); cert #${requestedCert} was not in ASC_Registry.`
+              : `Could not load records from Google Sheets (${syncRes && syncRes.reason ? syncRes.reason : "check deployment access = Anyone"}).`;
+            notFoundEl.innerHTML = `No certification found matching that serial number.<br><span style="font-size:0.72rem;color:#94a3b8;">${detail}</span>`;
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
