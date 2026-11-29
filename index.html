@@ -1742,6 +1742,14 @@
 
         <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);">
           <div class="field-box" style="margin-bottom:10px;">
+            <label for="publicSiteUrlInput">Public Verification Site URL (For Scannable QR Codes)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="url" id="publicSiteUrlInput" placeholder="https://your-site-domain.com" style="flex:1;min-width:220px;" />
+              <button type="button" class="btn-ghost" onclick="savePublicSiteUrlSetting()">Save Site URL</button>
+            </div>
+            <div id="qrOriginWarning" style="display:none;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#fcd34d;"></div>
+          </div>
+          <div class="field-box" style="margin-bottom:10px;">
             <label for="sheetsWebhookUrl">Google Apps Script Web App URL (Live Sheet Sync)</label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input type="url" id="sheetsWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:220px;" />
@@ -1823,6 +1831,7 @@
     const DEV_PASSCODE = "ACE2026DEV";
     const REGISTRY_KEY = "ace_slab_co_live_registry_v1";
     const WEBHOOK_KEY = "ace_slab_co_sheets_webhook_v1";
+    const SITE_URL_KEY = "ace_slab_co_public_site_url_v1";
     const QUEUE_KEY = "ace_slab_co_sheets_queue_v1";
     const DEFAULT_SHEETS_WEBHOOK = "https://script.google.com/macros/s/AKfycbyeOkGA39ho03uQojGHHLeVizCnndVg1DXuquuO2ydwiJ-XwA9FSndLk1l-rXm_1Ipjfg/exec";
 
@@ -1934,6 +1943,7 @@
     let registry = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
     let sheetQueue = [];
     let sheetsWebhook = DEFAULT_SHEETS_WEBHOOK;
+    let publicSiteBaseUrl = "";
     let currentVerifyCert = "00010482";
     let devUnlocked = false;
     let studioQrNonce = generateUniqueQrNonce();
@@ -1945,6 +1955,13 @@
       const savedHook = localStorage.getItem(WEBHOOK_KEY);
       if (savedHook !== null && savedHook.trim() !== "") {
         sheetsWebhook = savedHook.trim();
+      }
+    } catch (e) {}
+
+    try {
+      const savedSiteUrl = localStorage.getItem(SITE_URL_KEY);
+      if (savedSiteUrl !== null && savedSiteUrl.trim() !== "") {
+        publicSiteBaseUrl = savedSiteUrl.trim();
       }
     } catch (e) {}
 
@@ -2129,19 +2146,65 @@
       if (el) el.textContent = String(sheetQueue.length);
     }
 
+    function isLocalOrSandboxOrigin(originStr) {
+      const o = String(originStr || "").toLowerCase();
+      return !o || o === "null" || o.startsWith("file:") || o.includes("localhost") || o.includes("127.0.0.1") || o.includes("googleusercontent.com") || o.includes("usercontent");
+    }
+
+    function resolveVerificationBaseUrl() {
+      const custom = (publicSiteBaseUrl || "").trim();
+      if (custom) {
+        try {
+          return new URL(custom);
+        } catch (e) {}
+      }
+      const origin = window.location && window.location.origin ? window.location.origin : "";
+      if (!isLocalOrSandboxOrigin(origin)) {
+        const pathname = window.location && window.location.pathname ? window.location.pathname : "/";
+        const cleanPath = pathname.endsWith("/") || pathname.endsWith(".html") ? pathname : pathname + "/";
+        return new URL(cleanPath, origin);
+      }
+      return new URL("https://aceslabco.com/");
+    }
+
+    function updateQrOriginWarning() {
+      const warnEl = document.getElementById("qrOriginWarning");
+      if (!warnEl) return;
+      const custom = (publicSiteBaseUrl || "").trim();
+      const origin = window.location && window.location.origin ? window.location.origin : "";
+      if (!custom && isLocalOrSandboxOrigin(origin)) {
+        warnEl.style.display = "block";
+        warnEl.textContent = "NOTE: YOU ARE VIEWING FROM A LOCAL FILE OR PREVIEW URL. SET YOUR LIVE PUBLIC WEBSITE URL ABOVE SO PHONE SCANS OPEN YOUR HOSTED REGISTRY PAGE.";
+      } else {
+        warnEl.style.display = "none";
+        warnEl.textContent = "";
+      }
+    }
+
+    function savePublicSiteUrlSetting() {
+      const raw = (document.getElementById("publicSiteUrlInput")?.value || "").trim();
+      if (raw) {
+        try {
+          new URL(raw);
+        } catch (e) {
+          setStudioStatus("INVALID SITE URL. INCLUDE HTTPS:// (E.G. HTTPS://ACESLABCO.COM).", "#fca5a5");
+          return;
+        }
+      }
+      publicSiteBaseUrl = raw;
+      try {
+        localStorage.setItem(SITE_URL_KEY, publicSiteBaseUrl);
+      } catch (e) {}
+      updateQrOriginWarning();
+      syncStudioLabelsFromInputs();
+      renderVerifyRecord(currentVerifyCert);
+      setStudioStatus(publicSiteBaseUrl ? "PUBLIC VERIFICATION SITE URL SAVED & QR CODES UPDATED." : "PUBLIC SITE URL CLEARED (USING CURRENT HOST URL).", "#6ee7b7");
+    }
+
     function qrUrlForCert(certCode, qrNonce) {
       const cleanCert = normalizeCert(certCode) || "00010482";
       const token = String(qrNonce || "").trim();
-      const origin = window.location && window.location.origin && window.location.origin !== "null"
-        ? window.location.origin
-        : "https://aceslabco.com";
-      const pathname = window.location && window.location.pathname
-        ? window.location.pathname
-        : "/";
-      const cleanPath = pathname.endsWith("/") || pathname.endsWith(".html")
-        ? pathname
-        : pathname + "/";
-      const baseUrl = new URL(cleanPath, origin);
+      const baseUrl = resolveVerificationBaseUrl();
       baseUrl.searchParams.set("cert", cleanCert);
       if (token) {
         baseUrl.searchParams.set("qr", token);
@@ -2149,9 +2212,18 @@
       return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(baseUrl.toString())}`;
     }
 
+    function normalizeSheetCert(rawCert) {
+      const clean = normalizeCert(rawCert);
+      if (!clean) return "";
+      if (/^\d+$/.test(clean) && clean.length < 8) {
+        return clean.padStart(8, "0");
+      }
+      return clean;
+    }
+
     function buildRegistryItemFromSheet(item) {
       if (!item || typeof item !== "object") return null;
-      const cleanCert = normalizeCert(item.cert);
+      const cleanCert = normalizeSheetCert(item.cert);
       if (!cleanCert) return null;
 
       const subs = parseSubgradeList([
@@ -2487,7 +2559,8 @@
 
     function renderVerifyRecord(certQuery) {
       const clean = normalizeCert(certQuery);
-      const rec = registry[clean];
+      const paddedClean = /^\d+$/.test(clean) && clean.length < 8 ? clean.padStart(8, "0") : clean;
+      const rec = registry[clean] || registry[paddedClean];
       const notFound = document.getElementById("verifyNotFound");
       const block = document.getElementById("verifyResultBlock");
 
@@ -2501,7 +2574,7 @@
         return;
       }
 
-      currentVerifyCert = clean;
+      currentVerifyCert = normalizeCert(rec.cert) || paddedClean;
       notFound.style.display = "none";
       block.style.display = "block";
 
@@ -2667,6 +2740,39 @@
       if (!url) return { ok: false, reason: "no-url" };
       if (!navigator.onLine) return { ok: false, reason: "offline" };
 
+      const actionType = (payload && payload.action) ? String(payload.action) : "ADD_CARD";
+      const rec = (payload && payload.record) ? payload.record : payload;
+      const certVal = (payload && payload.cert) || (rec && rec.cert) || "";
+
+      // For DELETE_CARD, send both GET query params (so even older doGet scripts or simple URL-param handlers catch it) and POST JSON
+      if (actionType === "DELETE_CARD") {
+        const delParams = new URLSearchParams({
+          action: "DELETE_CARD",
+          cert: certVal,
+          t: String(Date.now())
+        });
+        const sep = url.includes("?") ? "&" : "?";
+        try {
+          await fetch(`${url}${sep}${delParams.toString()}`, {
+            method: "GET",
+            mode: "no-cors",
+            redirect: "follow"
+          });
+        } catch (e) {}
+        try {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "DELETE_CARD", cert: certVal, record: { cert: certVal } })
+          });
+          return { ok: true, mode: "delete-dual" };
+        } catch (err) {
+          return { ok: true, mode: "delete-get" };
+        }
+      }
+
       try {
         await fetch(url, {
           method: "POST",
@@ -2679,10 +2785,9 @@
       } catch (err) {
         // Fallback: send record fields via GET query string if POST is blocked
         try {
-          const rec = (payload && payload.record) ? payload.record : payload;
           const params = new URLSearchParams({
-            action: "ADD_CARD",
-            cert: rec.cert || "",
+            action: actionType,
+            cert: certVal,
             set: rec.set || "",
             title: rec.title || "",
             parallel: rec.parallel || "",
@@ -3174,11 +3279,34 @@
         }
       } catch (e) {}
 
+      const siteUrlInputEl = document.getElementById("publicSiteUrlInput");
+      if (siteUrlInputEl) siteUrlInputEl.value = publicSiteBaseUrl;
+      updateQrOriginWarning();
+
       document.getElementById("sheetsWebhookUrl").value = sheetsWebhook;
       saveQueue();
       renderGradingStandards();
+
+      if (requestedCert) {
+        switchView("verify");
+        const notFoundEl = document.getElementById("verifyNotFound");
+        const blockEl = document.getElementById("verifyResultBlock");
+        const paddedReq = /^\d+$/.test(requestedCert) && requestedCert.length < 8 ? requestedCert.padStart(8, "0") : requestedCert;
+        if (!registry[requestedCert] && !registry[paddedReq] && sheetsWebhook) {
+          if (blockEl) blockEl.style.display = "none";
+          if (notFoundEl) {
+            notFoundEl.style.display = "block";
+            notFoundEl.style.color = "#fcd34d";
+            notFoundEl.innerHTML = `LOADING CERTIFICATE #${paddedReq} FROM OFFICIAL REGISTRY...`;
+          }
+        }
+      }
+
       document.getElementById("verifyCertInput").value = currentVerifyCert;
-      renderVerifyRecord(currentVerifyCert);
+      if (!requestedCert || registry[requestedCert] || registry[requestedCert.padStart(8, "0")]) {
+        renderVerifyRecord(currentVerifyCert);
+      }
+
       const edCertInit = document.getElementById("edCert");
       if (edCertInit && isDuplicateCertNumber(edCertInit.value)) {
         edCertInit.value = getNextCertNumber();
@@ -3187,16 +3315,13 @@
       syncStudioLabelsFromInputs();
       renderLedger();
 
-      if (requestedCert) {
-        switchView("verify");
-      }
-
       if (sheetsWebhook) {
         const syncRes = await fetchRegistryFromGoogleSheets();
         if (requestedCert) {
           renderVerifyRecord(requestedCert);
           const notFoundEl = document.getElementById("verifyNotFound");
           if (notFoundEl && notFoundEl.style.display !== "none") {
+            notFoundEl.style.color = "#fca5a5";
             const detail = syncRes && syncRes.ok
               ? `Checked Google Sheet (${syncRes.totalRows || 0} row(s) found); cert #${requestedCert} was not in ASC_Registry.`
               : `Could not load records from Google Sheets (${syncRes && syncRes.reason ? syncRes.reason : "check deployment access = Anyone"}).`;
