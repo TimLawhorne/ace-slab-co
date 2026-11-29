@@ -1080,6 +1080,84 @@
       margin-top: 6px;
     }
 
+    .ledger-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .ledger-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .ledger-search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 11px;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+    }
+
+    .ledger-search-input:focus {
+      outline: none;
+      border-color: var(--tier-border);
+    }
+
+    .ledger-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .ledger-page-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .ledger-page-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .ledger-page-btn:hover:not(:disabled),
+    .ledger-page-btn.active {
+      color: #ffffff;
+      border-color: var(--tier-border);
+      background: var(--tier-accent-dim);
+    }
+
+    .ledger-page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
     .ledger-item {
       display: flex;
       align-items: center;
@@ -1675,8 +1753,38 @@
         </div>
 
         <div style="margin-top:18px;">
-          <div class="label-caption">Registry Records</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <div class="label-caption" style="margin-bottom:0;">Registry Records (<span id="ledgerTotalCount">0</span>)</div>
+            <button type="button" class="btn-ghost" id="syncFromSheetBtn" onclick="manualSyncFromGoogleSheets()">Sync From Sheet</button>
+          </div>
+          <div class="ledger-toolbar">
+            <div class="ledger-search-wrap">
+              <input
+                type="text"
+                id="ledgerSearchInput"
+                class="ledger-search-input"
+                placeholder="Search cert #, player, set, parallel, grade, or status..."
+                aria-label="Search Registry Records"
+                oninput="onLedgerSearchInput(this.value)"
+              />
+              <button type="button" class="btn-ghost" id="ledgerClearSearchBtn" onclick="clearLedgerSearch()" style="display:none;">Clear</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <label for="ledgerPageSizeSelect" style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Per Page</label>
+              <select
+                id="ledgerPageSizeSelect"
+                onchange="onLedgerPageSizeChange(this.value)"
+                style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:8px;padding:6px 8px;color:#ffffff;font-family:'JetBrains Mono',monospace;font-size:0.72rem;"
+              >
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+          </div>
           <div id="studioLedgerList"></div>
+          <div class="ledger-pagination" id="ledgerPaginationBar" style="display:none;"></div>
         </div>
       </div>
     </section>
@@ -1829,6 +1937,9 @@
     let currentVerifyCert = "00010482";
     let devUnlocked = false;
     let studioQrNonce = generateUniqueQrNonce();
+    let ledgerSearchQuery = "";
+    let ledgerCurrentPage = 1;
+    let ledgerPageSize = 10;
 
     try {
       const savedHook = localStorage.getItem(WEBHOOK_KEY);
@@ -2038,49 +2149,89 @@
       return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(baseUrl.toString())}`;
     }
 
-    function mergeSheetRecordsIntoRegistry(records) {
-      if (!Array.isArray(records) || !records.length) return 0;
-      let addedOrUpdated = 0;
+    function buildRegistryItemFromSheet(item) {
+      if (!item || typeof item !== "object") return null;
+      const cleanCert = normalizeCert(item.cert);
+      if (!cleanCert) return null;
+
+      const subs = parseSubgradeList([
+        item.centering || item.grade || "10",
+        item.corners || item.grade || "10",
+        item.edges || item.grade || "10",
+        item.surface || item.grade || "10"
+      ]);
+      const gradeVal = enforceCapitalizationExceptUrl(
+        formatGradeScoreDisplay(item.grade || computeGradeFromSubgrades(subs))
+      );
+
+      return {
+        cert: cleanCert,
+        set: enforceCapitalizationExceptUrl(item.set || "ASC CERTIFIED"),
+        title: enforceCapitalizationExceptUrl(item.title || `CARD #${cleanCert}`),
+        parallel: enforceCapitalizationExceptUrl(item.parallel || "STANDARD ISSUE"),
+        centering: enforceCapitalizationExceptUrl(item.centering || subs[0] || gradeVal),
+        corners: enforceCapitalizationExceptUrl(item.corners || subs[1] || gradeVal),
+        edges: enforceCapitalizationExceptUrl(item.edges || subs[2] || gradeVal),
+        surface: enforceCapitalizationExceptUrl(item.surface || subs[3] || gradeVal),
+        grade: gradeVal,
+        gradeLabel: enforceCapitalizationExceptUrl(item.gradeLabel || labelFromGrade(gradeVal)),
+        tier: tierFromGrade(gradeVal, subs),
+        date: enforceCapitalizationExceptUrl(item.date || new Date().toISOString().slice(0, 10)),
+        pop: enforceCapitalizationExceptUrl(item.pop || "1"),
+        holder: enforceCapitalizationExceptUrl(item.holder || "ULTRASONIC UV"),
+        status: enforceCapitalizationExceptUrl(item.status || "ACTIVE"),
+        qrNonce: String(item.qrNonce || "").trim()
+      };
+    }
+
+    function syncRegistryWithSheetRecords(records, replaceAuthoritative) {
+      if (!Array.isArray(records)) return 0;
+      const nextMap = {};
+      let count = 0;
+
       records.forEach(item => {
-        if (!item || typeof item !== "object") return;
-        const cleanCert = normalizeCert(item.cert);
-        if (!cleanCert) return;
-
-        const subs = parseSubgradeList([
-          item.centering || item.grade || "10",
-          item.corners || item.grade || "10",
-          item.edges || item.grade || "10",
-          item.surface || item.grade || "10"
-        ]);
-        const gradeVal = enforceCapitalizationExceptUrl(
-          formatGradeScoreDisplay(item.grade || computeGradeFromSubgrades(subs))
-        );
-
-        registry[cleanCert] = {
-          cert: cleanCert,
-          set: enforceCapitalizationExceptUrl(item.set || "ASC CERTIFIED"),
-          title: enforceCapitalizationExceptUrl(item.title || `CARD #${cleanCert}`),
-          parallel: enforceCapitalizationExceptUrl(item.parallel || "STANDARD ISSUE"),
-          centering: enforceCapitalizationExceptUrl(item.centering || subs[0] || gradeVal),
-          corners: enforceCapitalizationExceptUrl(item.corners || subs[1] || gradeVal),
-          edges: enforceCapitalizationExceptUrl(item.edges || subs[2] || gradeVal),
-          surface: enforceCapitalizationExceptUrl(item.surface || subs[3] || gradeVal),
-          grade: gradeVal,
-          gradeLabel: enforceCapitalizationExceptUrl(item.gradeLabel || labelFromGrade(gradeVal)),
-          tier: tierFromGrade(gradeVal, subs),
-          date: enforceCapitalizationExceptUrl(item.date || new Date().toISOString().slice(0, 10)),
-          pop: enforceCapitalizationExceptUrl(item.pop || "1"),
-          holder: enforceCapitalizationExceptUrl(item.holder || "ULTRASONIC UV"),
-          status: enforceCapitalizationExceptUrl(item.status || "ACTIVE"),
-          qrNonce: String(item.qrNonce || "").trim()
-        };
-        addedOrUpdated += 1;
+        const built = buildRegistryItemFromSheet(item);
+        if (built) {
+          nextMap[built.cert] = built;
+          count += 1;
+        }
       });
 
-      if (addedOrUpdated > 0) {
-        saveRegistry();
+      if (replaceAuthoritative) {
+        // Keep any unsynced queued items so pending local submissions aren't lost before sync completes
+        (sheetQueue || []).forEach(qItem => {
+          const rec = qItem && qItem.record ? qItem.record : qItem;
+          const built = buildRegistryItemFromSheet(rec);
+          if (built && !nextMap[built.cert]) {
+            nextMap[built.cert] = built;
+          }
+        });
+        registry = nextMap;
+      } else {
+        Object.keys(nextMap).forEach(certKey => {
+          registry[certKey] = nextMap[certKey];
+        });
       }
-      return addedOrUpdated;
+
+      saveRegistry();
+      return count;
+    }
+
+    function applyFetchedSheetData(data) {
+      const list = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
+      const isOk = Boolean(data && data.ok !== false);
+      if (isOk) {
+        const count = syncRegistryWithSheetRecords(list, true);
+        const edCertEl = document.getElementById("edCert");
+        if (edCertEl && isDuplicateCertNumber(edCertEl.value)) {
+          edCertEl.value = getNextCertNumber();
+          syncStudioLabelsFromInputs();
+        }
+        renderLedger();
+        renderVerifyRecord(currentVerifyCert);
+        return { ok: true, count: count, totalRows: list.length };
+      }
+      return { ok: false, count: 0, totalRows: list.length, reason: (data && data.error) || "sheet-error" };
     }
 
     async function fetchRegistryFromGoogleSheets() {
@@ -2097,13 +2248,7 @@
         });
         if (resp.ok) {
           const data = await resp.json();
-          const list = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
-          const count = mergeSheetRecordsIntoRegistry(list);
-          if (count > 0) {
-            renderLedger();
-            renderVerifyRecord(currentVerifyCert);
-          }
-          return { ok: Boolean(data && data.ok !== false), count: count, totalRows: list.length };
+          return applyFetchedSheetData(data);
         }
       } catch (err) {
         console.warn("Direct GET fetch failed, trying JSONP fallback:", err);
@@ -2133,13 +2278,7 @@
           clearTimeout(timer);
           cleanup();
           try {
-            const list = Array.isArray(data) ? data : (data && Array.isArray(data.records) ? data.records : []);
-            const count = mergeSheetRecordsIntoRegistry(list);
-            if (count > 0) {
-              renderLedger();
-              renderVerifyRecord(currentVerifyCert);
-            }
-            resolve({ ok: Boolean(data && data.ok !== false), count: count, totalRows: list.length });
+            resolve(applyFetchedSheetData(data));
           } catch (cbErr) {
             resolve({ ok: false, count: 0, reason: "parse-error" });
           }
@@ -2154,6 +2293,16 @@
         scriptEl.src = `${fetchUrl}&callback=${encodeURIComponent(cbName)}`;
         document.body.appendChild(scriptEl);
       });
+    }
+
+    async function manualSyncFromGoogleSheets() {
+      setStudioStatus("SYNCING REGISTRY RECORDS FROM GOOGLE SHEETS...", "#fcd34d");
+      const res = await fetchRegistryFromGoogleSheets();
+      if (res && res.ok) {
+        setStudioStatus(`SYNCED ${res.count} REGISTRY RECORD(S) FROM GOOGLE SHEETS.`, "#6ee7b7");
+      } else {
+        setStudioStatus(`COULD NOT SYNC FROM GOOGLE SHEETS (${enforceCapitalizationExceptUrl((res && res.reason) || "ERROR")}).`, "#fca5a5");
+      }
     }
 
     function switchView(viewName) {
@@ -2175,6 +2324,9 @@
       } else if (viewName === "studio") {
         syncStudioLabelsFromInputs();
         renderLedger();
+        if (sheetsWebhook) {
+          fetchRegistryFromGoogleSheets();
+        }
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -2677,35 +2829,131 @@
       URL.revokeObjectURL(url);
     }
 
-    function toggleStolenStatus(certKey) {
+    async function toggleStolenStatus(certKey) {
       const rec = registry[certKey];
       if (!rec) return;
       rec.status = rec.status === "DEACTIVATED" ? "ACTIVE" : "DEACTIVATED";
       saveRegistry();
       renderLedger();
       if (currentVerifyCert === certKey) renderVerifyRecord(certKey);
+
+      const payload = {
+        action: "ADD_CARD",
+        submittedAt: new Date().toISOString(),
+        record: rec
+      };
+      const res = await sendToSheetsWebhook(payload);
+      if (res.ok) {
+        setStudioStatus(`CERT #${certKey} STATUS UPDATED TO ${rec.status} IN GOOGLE SHEETS.`, "#6ee7b7");
+      } else {
+        sheetQueue.push(payload);
+        saveQueue();
+        setStudioStatus(`CERT #${certKey} UPDATED LOCALLY & QUEUED FOR SHEETS SYNC.`, "#fcd34d");
+      }
     }
 
-    function deleteRegistryEntry(certKey) {
+    async function deleteRegistryEntry(certKey) {
       if (!registry[certKey]) return;
       delete registry[certKey];
       saveRegistry();
+      renderLedger();
+
+      const res = await sendToSheetsWebhook({
+        action: "DELETE_CARD",
+        cert: certKey,
+        record: { cert: certKey }
+      });
+      if (res.ok) {
+        setStudioStatus(`CERT #${certKey} REMOVED FROM REGISTRY & SENT DELETE TO GOOGLE SHEETS.`, "#6ee7b7");
+      } else {
+        setStudioStatus(`CERT #${certKey} REMOVED LOCALLY (OFFLINE OR NO WEB APP URL).`, "#fcd34d");
+      }
+    }
+
+    function onLedgerSearchInput(val) {
+      ledgerSearchQuery = String(val || "");
+      ledgerCurrentPage = 1;
+      const clearBtn = document.getElementById("ledgerClearSearchBtn");
+      if (clearBtn) {
+        clearBtn.style.display = ledgerSearchQuery.trim() ? "inline-block" : "none";
+      }
+      renderLedger();
+    }
+
+    function clearLedgerSearch() {
+      ledgerSearchQuery = "";
+      ledgerCurrentPage = 1;
+      const inputEl = document.getElementById("ledgerSearchInput");
+      if (inputEl) inputEl.value = "";
+      const clearBtn = document.getElementById("ledgerClearSearchBtn");
+      if (clearBtn) clearBtn.style.display = "none";
+      renderLedger();
+    }
+
+    function onLedgerPageSizeChange(val) {
+      const parsed = parseInt(val, 10);
+      ledgerPageSize = !isNaN(parsed) && parsed > 0 ? parsed : 10;
+      ledgerCurrentPage = 1;
+      renderLedger();
+    }
+
+    function goToLedgerPage(pageNum) {
+      ledgerCurrentPage = Math.max(1, parseInt(pageNum, 10) || 1);
       renderLedger();
     }
 
     function renderLedger() {
       const container = document.getElementById("studioLedgerList");
+      const paginationBar = document.getElementById("ledgerPaginationBar");
+      const totalCountEl = document.getElementById("ledgerTotalCount");
       if (!container) return;
 
-      const entries = Object.values(registry || {});
-      if (!entries.length) {
-        container.innerHTML = `<div style="padding:12px 0;color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:0.74rem;">NO REGISTRY RECORDS FOUND.</div>`;
+      const allEntries = Object.values(registry || {}).slice().reverse();
+      if (totalCountEl) {
+        totalCountEl.textContent = String(allEntries.length);
+      }
+
+      const rawQ = String(ledgerSearchQuery || "").trim().toLowerCase();
+      const normQ = rawQ.replace(/^#/, "");
+      const filtered = !rawQ
+        ? allEntries
+        : allEntries.filter(rec => {
+            const haystack = [
+              rec.cert,
+              "#" + (rec.cert || ""),
+              rec.title,
+              rec.set,
+              rec.parallel,
+              rec.grade,
+              rec.gradeLabel,
+              rec.status,
+              rec.date
+            ]
+              .map(v => String(v || "").toLowerCase())
+              .join(" ");
+            return haystack.includes(rawQ) || (normQ && haystack.includes(normQ));
+          });
+
+      if (!filtered.length) {
+        if (paginationBar) paginationBar.style.display = "none";
+        const emptyMsg = allEntries.length
+          ? `NO REGISTRY RECORDS MATCHING "${enforceCapitalizationExceptUrl(ledgerSearchQuery)}".`
+          : "NO REGISTRY RECORDS FOUND IN SPREADSHEET.";
+        container.innerHTML = `<div style="padding:12px 0;color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:0.74rem;">${emptyMsg}</div>`;
         return;
       }
 
-      container.innerHTML = entries
-        .slice()
-        .reverse()
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / ledgerPageSize));
+      if (ledgerCurrentPage > totalPages) {
+        ledgerCurrentPage = totalPages;
+      }
+
+      const startIdx = (ledgerCurrentPage - 1) * ledgerPageSize;
+      const endIdx = Math.min(startIdx + ledgerPageSize, totalItems);
+      const pageItems = filtered.slice(startIdx, endIdx);
+
+      container.innerHTML = pageItems
         .map(rec => {
           const safeCert = String(rec.cert || "").replace(/[^a-zA-Z0-9]/g, "");
           const isDeactivated = rec.status === "DEACTIVATED";
@@ -2715,6 +2963,7 @@
               <div>
                 <strong style="color:#ffffff;">#${safeCert}</strong>
                 <span style="color:var(--text-muted);margin-left:8px;">${enforceCapitalizationExceptUrl(rec.title || "")}</span>
+                <span style="color:var(--text-muted);margin-left:6px;font-size:0.68rem;">(${enforceCapitalizationExceptUrl(rec.set || "")})</span>
                 <span style="color:var(--tier-accent-bright);margin-left:8px;">[${enforceCapitalizationExceptUrl(rec.grade || "10")} ${enforceCapitalizationExceptUrl(rec.gradeLabel || "")}]</span>
                 <span style="color:${statusColor};margin-left:8px;">${enforceCapitalizationExceptUrl(rec.status || "ACTIVE")}</span>
               </div>
@@ -2727,6 +2976,52 @@
           `;
         })
         .join("");
+
+      if (!paginationBar) return;
+
+      if (totalPages <= 1) {
+        paginationBar.style.display = "flex";
+        paginationBar.innerHTML = `<span>SHOWING ${startIdx + 1}&ndash;${endIdx} OF ${totalItems} RECORD(S)</span><span>PAGE 1 OF 1</span>`;
+        return;
+      }
+
+      const pageButtons = [];
+      const maxButtons = 5;
+      let startPage = Math.max(1, ledgerCurrentPage - Math.floor(maxButtons / 2));
+      let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+      if (endPage - startPage + 1 < maxButtons) {
+        startPage = Math.max(1, endPage - maxButtons + 1);
+      }
+
+      pageButtons.push(
+        `<button type="button" class="ledger-page-btn" onclick="goToLedgerPage(${ledgerCurrentPage - 1})" ${ledgerCurrentPage <= 1 ? "disabled" : ""}>&laquo; Prev</button>`
+      );
+
+      if (startPage > 1) {
+        pageButtons.push(`<button type="button" class="ledger-page-btn" onclick="goToLedgerPage(1)">1</button>`);
+        if (startPage > 2) pageButtons.push(`<span style="padding:0 3px;">&hellip;</span>`);
+      }
+
+      for (let p = startPage; p <= endPage; p++) {
+        pageButtons.push(
+          `<button type="button" class="ledger-page-btn ${p === ledgerCurrentPage ? "active" : ""}" onclick="goToLedgerPage(${p})">${p}</button>`
+        );
+      }
+
+      if (endPage < totalPages) {
+        if (endPage < totalPages - 1) pageButtons.push(`<span style="padding:0 3px;">&hellip;</span>`);
+        pageButtons.push(`<button type="button" class="ledger-page-btn" onclick="goToLedgerPage(${totalPages})">${totalPages}</button>`);
+      }
+
+      pageButtons.push(
+        `<button type="button" class="ledger-page-btn" onclick="goToLedgerPage(${ledgerCurrentPage + 1})" ${ledgerCurrentPage >= totalPages ? "disabled" : ""}>Next &raquo;</button>`
+      );
+
+      paginationBar.style.display = "flex";
+      paginationBar.innerHTML = `
+        <span>SHOWING ${startIdx + 1}&ndash;${endIdx} OF ${totalItems} RECORD(S)</span>
+        <div class="ledger-page-btns">${pageButtons.join("")}</div>
+      `;
     }
 
     const ASC_GRADING_STANDARDS = [
