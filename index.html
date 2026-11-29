@@ -2791,6 +2791,23 @@
       }
     }
 
+    function formatGradeDateOnly(rawDate) {
+      const cleaned = enforceCapitalizationExceptUrl(rawDate || "2026-11-28").trim();
+      if (!cleaned) return "2026-11-28";
+
+      // Match ISO-like YYYY-MM-DD at start (e.g. 2026-11-29 or 2026-11-29T00:00:00Z)
+      const isoMatch = cleaned.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+
+      // Match JS Date.toString() / GMT format like "SUN NOV 29 2026 00:00:00 GMT-0500 ..."
+      const jsDateMatch = cleaned.match(/^[A-Z]{3}\s+([A-Z]{3}\s+\d{1,2}\s+\d{4})/);
+      if (jsDateMatch) return jsDateMatch[1];
+
+      // Strip trailing time/timezone if present
+      const stripped = cleaned.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?.*$/, "").trim();
+      return stripped || cleaned;
+    }
+
     function renderVerifyRecord(certQuery) {
       const clean = normalizeCert(certQuery);
       const paddedClean = /^\d+$/.test(clean) && clean.length < 8 ? clean.padStart(8, "0") : clean;
@@ -2847,7 +2864,7 @@
       document.getElementById("pubBlUrl").textContent = formatBackLabelUrl(rec.cert);
       document.getElementById("pubBlQrImg").src = qrUrlForCert(rec.cert, rec.qrNonce);
 
-      document.getElementById("pubMetaDate").textContent = enforceCapitalizationExceptUrl(rec.date || "2026-11-28");
+      document.getElementById("pubMetaDate").textContent = formatGradeDateOnly(rec.date || "2026-11-28");
       document.getElementById("pubMetaPop").textContent = enforceCapitalizationExceptUrl(rec.pop || "1");
       document.getElementById("pubMetaHolder").textContent = enforceCapitalizationExceptUrl(rec.holder || "ULTRASONIC UV");
       document.getElementById("pubMetaStatus").textContent = enforceCapitalizationExceptUrl(rec.status || "ACTIVE");
