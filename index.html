@@ -1061,18 +1061,6 @@
       cursor: pointer;
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
     .status-msg {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.74rem;
@@ -1217,6 +1205,100 @@
       border: 1px solid var(--tier-border);
       border-radius: 14px;
       padding: 20px;
+    }
+
+    .card-photos-section {
+      max-width: 720px;
+      margin: 18px auto 0;
+    }
+
+    .card-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card-photo-frame {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-photo-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tier-accent-bright);
+    }
+
+    .card-photo-stage {
+      background: #090c14;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .card-photo-stage img {
+      max-width: 100%;
+      max-height: 260px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .card-photo-empty {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-align: center;
+      padding: 16px;
+    }
+
+    .studio-photo-preview {
+      margin-top: 6px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 54px;
+    }
+
+    .studio-photo-preview img {
+      width: 44px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: none;
+    }
+
+    .studio-photo-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      flex: 1;
+      word-break: break-word;
+    }
+
+    @media (max-width: 640px) {
+      .card-photos-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
@@ -1600,6 +1682,26 @@
             <div class="meta-v" id="pubMetaStatus">ACTIVE</div>
           </div>
         </div>
+
+        <div class="card-photos-section" id="verifyCardPhotosSection">
+          <div class="label-caption">Graded Card Photographs</div>
+          <div class="card-photos-grid">
+            <div class="card-photo-frame">
+              <div class="card-photo-label">Front of Card</div>
+              <div class="card-photo-stage">
+                <img id="pubFrontCardImg" alt="Front of Graded Card" style="display:none;" />
+                <div class="card-photo-empty" id="pubFrontCardEmpty">No front card image uploaded for this slab.</div>
+              </div>
+            </div>
+            <div class="card-photo-frame">
+              <div class="card-photo-label">Back of Card</div>
+              <div class="card-photo-stage">
+                <img id="pubBackCardImg" alt="Back of Graded Card" style="display:none;" />
+                <div class="card-photo-empty" id="pubBackCardEmpty">No back card image uploaded for this slab.</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1650,6 +1752,24 @@
             <div style="display:flex;gap:8px;align-items:center;">
               <input type="text" id="edQrNonce" readonly style="flex:1;opacity:0.9;cursor:default;" />
               <button type="button" class="btn-ghost" id="regenQrBtn" onclick="regenerateStudioQrCode()">Regenerate QR</button>
+            </div>
+          </div>
+          <div class="field-box">
+            <label for="edFrontPhotoInput">Front Card Image (At Grading)</label>
+            <input type="file" id="edFrontPhotoInput" accept="image/*" capture="environment" onchange="handleCardPhotoUpload('front', this)" />
+            <div class="studio-photo-preview">
+              <img id="edFrontPhotoThumb" alt="Front Card Thumbnail" />
+              <span class="studio-photo-meta" id="edFrontPhotoStatus">No front image selected</span>
+              <button type="button" class="btn-ghost" onclick="clearCardPhoto('front')">Clear</button>
+            </div>
+          </div>
+          <div class="field-box">
+            <label for="edBackPhotoInput">Back Card Image (At Grading)</label>
+            <input type="file" id="edBackPhotoInput" accept="image/*" capture="environment" onchange="handleCardPhotoUpload('back', this)" />
+            <div class="studio-photo-preview">
+              <img id="edBackPhotoThumb" alt="Back Card Thumbnail" />
+              <span class="studio-photo-meta" id="edBackPhotoStatus">No back image selected</span>
+              <button type="button" class="btn-ghost" onclick="clearCardPhoto('back')">Clear</button>
             </div>
           </div>
         </div>
@@ -1947,6 +2067,8 @@
     let currentVerifyCert = "00010482";
     let devUnlocked = false;
     let studioQrNonce = generateUniqueQrNonce();
+    let studioFrontImageData = "";
+    let studioBackImageData = "";
     let ledgerSearchQuery = "";
     let ledgerCurrentPage = 1;
     let ledgerPageSize = 10;
@@ -2221,6 +2343,116 @@
       return clean;
     }
 
+    function compressImageFileToDataUrl(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const rawDataUrl = ev && ev.target ? ev.target.result : "";
+          if (!rawDataUrl) {
+            resolve("");
+            return;
+          }
+          const img = new Image();
+          img.onload = function () {
+            const limit = maxDim || 1100;
+            let w = img.width || limit;
+            let h = img.height || limit;
+            if (w > limit || h > limit) {
+              if (w >= h) {
+                h = Math.round((h * limit) / w);
+                w = limit;
+              } else {
+                w = Math.round((w * limit) / h);
+                h = limit;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              resolve(String(rawDataUrl));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              const out = canvas.toDataURL("image/jpeg", quality || 0.82);
+              resolve(out);
+            } catch (e) {
+              resolve(String(rawDataUrl));
+            }
+          };
+          img.onerror = function () {
+            resolve(String(rawDataUrl));
+          };
+          img.src = String(rawDataUrl);
+        };
+        reader.onerror = function () {
+          reject(new Error("Could not read image file"));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateStudioPhotoPreviewUi(side) {
+      const isFront = side === "front";
+      const dataUrl = isFront ? studioFrontImageData : studioBackImageData;
+      const thumbEl = document.getElementById(isFront ? "edFrontPhotoThumb" : "edBackPhotoThumb");
+      const statusEl = document.getElementById(isFront ? "edFrontPhotoStatus" : "edBackPhotoStatus");
+      if (thumbEl) {
+        if (dataUrl) {
+          thumbEl.src = dataUrl;
+          thumbEl.style.display = "block";
+        } else {
+          thumbEl.removeAttribute("src");
+          thumbEl.style.display = "none";
+        }
+      }
+      if (statusEl) {
+        if (dataUrl) {
+          const approxKb = Math.max(1, Math.round((dataUrl.length * 3) / 4 / 1024));
+          statusEl.textContent = `${isFront ? "FRONT" : "BACK"} IMAGE READY (~${approxKb} KB)`;
+        } else {
+          statusEl.textContent = isFront ? "NO FRONT IMAGE SELECTED" : "NO BACK IMAGE SELECTED";
+        }
+      }
+    }
+
+    async function handleCardPhotoUpload(side, inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFileToDataUrl(file, 1100, 0.82);
+        if (side === "front") {
+          studioFrontImageData = compressed;
+        } else {
+          studioBackImageData = compressed;
+        }
+        updateStudioPhotoPreviewUi(side);
+        setStudioStatus(`${side.toUpperCase()} CARD PHOTO ATTACHED FOR REGISTRY & SHEETS UPLOAD.`, "#6ee7b7");
+      } catch (err) {
+        setStudioStatus(`FAILED TO LOAD ${side.toUpperCase()} CARD PHOTO.`, "#fca5a5");
+      }
+    }
+
+    function clearCardPhoto(side) {
+      if (side === "front") {
+        studioFrontImageData = "";
+        const inp = document.getElementById("edFrontPhotoInput");
+        if (inp) inp.value = "";
+        updateStudioPhotoPreviewUi("front");
+      } else {
+        studioBackImageData = "";
+        const inp = document.getElementById("edBackPhotoInput");
+        if (inp) inp.value = "";
+        updateStudioPhotoPreviewUi("back");
+      }
+    }
+
     function buildRegistryItemFromSheet(item) {
       if (!item || typeof item !== "object") return null;
       const cleanCert = normalizeSheetCert(item.cert);
@@ -2252,7 +2484,9 @@
         pop: enforceCapitalizationExceptUrl(item.pop || "1"),
         holder: enforceCapitalizationExceptUrl(item.holder || "ULTRASONIC UV"),
         status: enforceCapitalizationExceptUrl(item.status || "ACTIVE"),
-        qrNonce: String(item.qrNonce || "").trim()
+        qrNonce: String(item.qrNonce || "").trim(),
+        frontImage: String(item.frontImage || item.front_image || "").trim(),
+        backImage: String(item.backImage || item.back_image || "").trim()
       };
     }
 
@@ -2617,6 +2851,36 @@
       document.getElementById("pubMetaPop").textContent = enforceCapitalizationExceptUrl(rec.pop || "1");
       document.getElementById("pubMetaHolder").textContent = enforceCapitalizationExceptUrl(rec.holder || "ULTRASONIC UV");
       document.getElementById("pubMetaStatus").textContent = enforceCapitalizationExceptUrl(rec.status || "ACTIVE");
+
+      const frontImgEl = document.getElementById("pubFrontCardImg");
+      const frontEmptyEl = document.getElementById("pubFrontCardEmpty");
+      const frontSrc = String(rec.frontImage || "").trim();
+      if (frontImgEl && frontEmptyEl) {
+        if (frontSrc) {
+          frontImgEl.src = frontSrc;
+          frontImgEl.style.display = "block";
+          frontEmptyEl.style.display = "none";
+        } else {
+          frontImgEl.removeAttribute("src");
+          frontImgEl.style.display = "none";
+          frontEmptyEl.style.display = "block";
+        }
+      }
+
+      const backImgEl = document.getElementById("pubBackCardImg");
+      const backEmptyEl = document.getElementById("pubBackCardEmpty");
+      const backSrc = String(rec.backImage || "").trim();
+      if (backImgEl && backEmptyEl) {
+        if (backSrc) {
+          backImgEl.src = backSrc;
+          backImgEl.style.display = "block";
+          backEmptyEl.style.display = "none";
+        } else {
+          backImgEl.removeAttribute("src");
+          backImgEl.style.display = "none";
+          backEmptyEl.style.display = "block";
+        }
+      }
     }
 
     function syncStudioLabelsFromInputs() {
@@ -2743,17 +3007,19 @@
       const actionType = (payload && payload.action) ? String(payload.action) : "ADD_CARD";
       const rec = (payload && payload.record) ? payload.record : payload;
       const certVal = (payload && payload.cert) || (rec && rec.cert) || "";
+      const statusVal = (payload && payload.status) || (rec && rec.status) || "ACTIVE";
 
-      // For DELETE_CARD, send both GET query params (so even older doGet scripts or simple URL-param handlers catch it) and POST JSON
-      if (actionType === "DELETE_CARD") {
-        const delParams = new URLSearchParams({
-          action: "DELETE_CARD",
+      // For UPDATE_STATUS, send both GET query params and POST JSON so Apps Script updates the existing row in place without appending
+      if (actionType === "UPDATE_STATUS") {
+        const statusParams = new URLSearchParams({
+          action: "UPDATE_STATUS",
           cert: certVal,
+          status: statusVal,
           t: String(Date.now())
         });
         const sep = url.includes("?") ? "&" : "?";
         try {
-          await fetch(`${url}${sep}${delParams.toString()}`, {
+          await fetch(`${url}${sep}${statusParams.toString()}`, {
             method: "GET",
             mode: "no-cors",
             redirect: "follow"
@@ -2765,11 +3031,16 @@
             mode: "no-cors",
             redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "DELETE_CARD", cert: certVal, record: { cert: certVal } })
+            body: JSON.stringify({
+              action: "UPDATE_STATUS",
+              cert: certVal,
+              status: statusVal,
+              record: rec
+            })
           });
-          return { ok: true, mode: "delete-dual" };
+          return { ok: true, mode: "status-dual" };
         } catch (err) {
-          return { ok: true, mode: "delete-get" };
+          return { ok: true, mode: "status-get" };
         }
       }
 
@@ -2803,6 +3074,8 @@
             holder: rec.holder || "ULTRASONIC UV",
             status: rec.status || "ACTIVE",
             qrNonce: rec.qrNonce || "",
+            frontImage: rec.frontImage || "",
+            backImage: rec.backImage || "",
             t: String(Date.now())
           });
           const sep = url.includes("?") ? "&" : "?";
@@ -2856,7 +3129,9 @@
         pop: "1",
         holder: "ULTRASONIC UV",
         status: "ACTIVE",
-        qrNonce: studioQrNonce || generateUniqueQrNonce()
+        qrNonce: studioQrNonce || generateUniqueQrNonce(),
+        frontImage: studioFrontImageData || "",
+        backImage: studioBackImageData || ""
       };
 
       registry[cleanCert] = record;
@@ -2865,6 +3140,8 @@
 
       const nextCert = getNextCertNumber();
       studioQrNonce = generateUniqueQrNonce();
+      clearCardPhoto("front");
+      clearCardPhoto("back");
       const certInputEl = document.getElementById("edCert");
       if (certInputEl) certInputEl.value = nextCert;
       syncStudioLabelsFromInputs();
@@ -2920,7 +3197,7 @@
     }
 
     function downloadRegistryCsv() {
-      const cols = ["cert", "set", "title", "parallel", "centering", "corners", "edges", "surface", "grade", "gradeLabel", "tier", "date", "pop", "status"];
+      const cols = ["cert", "set", "title", "parallel", "centering", "corners", "edges", "surface", "grade", "gradeLabel", "tier", "date", "pop", "status", "frontImage", "backImage"];
       const lines = [cols.join(",")];
       Object.values(registry).forEach(r => {
         lines.push(cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","));
@@ -2956,23 +3233,6 @@
         sheetQueue.push(payload);
         saveQueue();
         setStudioStatus(`CERT #${certKey} UPDATED LOCALLY & QUEUED FOR SHEETS SYNC.`, "#fcd34d");
-      }
-    }
-
-    async function deleteRegistryEntry(certKey) {
-      if (!registry[certKey]) return;
-      delete registry[certKey];
-      saveRegistry();
-      renderLedger();
-
-      const res = await sendToSheetsWebhook({
-        action: "DELETE_CARD",
-        cert: certKey
-      });
-      if (res.ok) {
-        setStudioStatus(`CERT #${certKey} REMOVED FROM REGISTRY & SENT DELETE TO GOOGLE SHEETS.`, "#6ee7b7");
-      } else {
-        setStudioStatus(`CERT #${certKey} REMOVED LOCALLY (OFFLINE OR NO WEB APP URL).`, "#fcd34d");
       }
     }
 
@@ -3076,7 +3336,6 @@
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="btn-ghost" onclick="openCertInVerify('${safeCert}')">Inspect</button>
                 <button type="button" class="btn-warn" onclick="toggleStolenStatus('${safeCert}')">${isDeactivated ? "Activate" : "Deactivate"}</button>
-                <button type="button" class="btn-danger" onclick="deleteRegistryEntry('${safeCert}')">Delete</button>
               </div>
             </div>
           `;
