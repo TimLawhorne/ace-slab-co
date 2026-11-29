@@ -2943,7 +2943,9 @@
       if (currentVerifyCert === certKey) renderVerifyRecord(certKey);
 
       const payload = {
-        action: "ADD_CARD",
+        action: "UPDATE_STATUS",
+        cert: certKey,
+        status: rec.status,
         submittedAt: new Date().toISOString(),
         record: rec
       };
@@ -2965,8 +2967,7 @@
 
       const res = await sendToSheetsWebhook({
         action: "DELETE_CARD",
-        cert: certKey,
-        record: { cert: certKey }
+        cert: certKey
       });
       if (res.ok) {
         setStudioStatus(`CERT #${certKey} REMOVED FROM REGISTRY & SENT DELETE TO GOOGLE SHEETS.`, "#6ee7b7");
