@@ -1609,91 +1609,176 @@
           </div>
 
           <div class="vault-art-panel" aria-label="ACE SLAB CO. Encapsulated Slab Artwork">
-            <svg viewBox="0 0 380 430" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ACE SLAB CO. Slab with Label Plaque">
+            <svg viewBox="0 0 400 470" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ACE SLAB CO. Photorealistic Ultrasonic Slab">
               <defs>
-                <linearGradient id="slabShellGrad" x1="45" y1="16" x2="335" y2="414" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.28" />
-                  <stop offset="22%" stop-color="#94a3b8" stop-opacity="0.11" />
-                  <stop offset="52%" stop-color="#334155" stop-opacity="0.18" />
-                  <stop offset="80%" stop-color="#cbd5e1" stop-opacity="0.22" />
-                  <stop offset="100%" stop-color="#64748b" stop-opacity="0.14" />
+                <!-- Ambient Studio Backdrop Glow -->
+                <radialGradient id="studioStageGlow" cx="50%" cy="46%" r="54%">
+                  <stop offset="0%" stop-color="#f7e3a1" stop-opacity="0.22" />
+                  <stop offset="48%" stop-color="#818cf8" stop-opacity="0.1" />
+                  <stop offset="100%" stop-color="#090d16" stop-opacity="0" />
+                </radialGradient>
+
+                <!-- Outer Beveled Acrylic Slab Shell -->
+                <linearGradient id="slabOuterBevel" x1="48" y1="14" x2="352" y2="454" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.46" />
+                  <stop offset="18%" stop-color="#cbd5e1" stop-opacity="0.22" />
+                  <stop offset="50%" stop-color="#475569" stop-opacity="0.28" />
+                  <stop offset="82%" stop-color="#e2e8f0" stop-opacity="0.34" />
+                  <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.2" />
                 </linearGradient>
-                <linearGradient id="slabInnerWell" x1="70" y1="115" x2="310" y2="392" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#111827" />
-                  <stop offset="55%" stop-color="#0b101b" />
-                  <stop offset="100%" stop-color="#151d2e" />
+
+                <linearGradient id="slabBodyGlass" x1="56" y1="22" x2="344" y2="446" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1e293b" stop-opacity="0.72" />
+                  <stop offset="45%" stop-color="#0f172a" stop-opacity="0.88" />
+                  <stop offset="100%" stop-color="#090e1a" stop-opacity="0.94" />
                 </linearGradient>
-                <linearGradient id="goldPlaqueGrad" x1="66" y1="42" x2="314" y2="108" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#6b5827" />
-                  <stop offset="32%" stop-color="#e5c46b" />
-                  <stop offset="55%" stop-color="#f7e3a1" />
-                  <stop offset="80%" stop-color="#b8943d" />
-                  <stop offset="100%" stop-color="#5c4b20" />
+
+                <!-- Recessed Card Well -->
+                <linearGradient id="slabInnerWell" x1="76" y1="126" x2="324" y2="428" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#070a12" />
+                  <stop offset="50%" stop-color="#0d1322" />
+                  <stop offset="100%" stop-color="#060911" />
                 </linearGradient>
-                <linearGradient id="ribbonGrad" x1="252" y1="44" x2="312" y2="112" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#232018" />
-                  <stop offset="55%" stop-color="#0b0d13" />
-                  <stop offset="100%" stop-color="#2a2417" />
+
+                <!-- Brushed Champagne Gold Foil Plaque -->
+                <linearGradient id="goldPlaqueGrad" x1="68" y1="36" x2="332" y2="112" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#5c491d" />
+                  <stop offset="22%" stop-color="#e5c46b" />
+                  <stop offset="48%" stop-color="#fff0bd" />
+                  <stop offset="74%" stop-color="#c69f3e" />
+                  <stop offset="100%" stop-color="#4d3c16" />
                 </linearGradient>
-                <linearGradient id="cardArtGrad" x1="92" y1="132" x2="288" y2="376" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#1e293b" />
-                  <stop offset="50%" stop-color="#0f172a" />
-                  <stop offset="100%" stop-color="#172033" />
+
+                <!-- Black Label Grade Ribbon -->
+                <linearGradient id="ribbonGrad" x1="268" y1="42" x2="328" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#262117" />
+                  <stop offset="50%" stop-color="#090b10" />
+                  <stop offset="100%" stop-color="#2b2418" />
                 </linearGradient>
-                <radialGradient id="crestGlow" cx="50%" cy="46%" r="55%">
-                  <stop offset="0%" stop-color="#e5c46b" stop-opacity="0.34" />
-                  <stop offset="65%" stop-color="#818cf8" stop-opacity="0.12" />
+
+                <!-- Holographic Refract Card Surface -->
+                <linearGradient id="cardArtGrad" x1="92" y1="140" x2="308" y2="414" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1b263b" />
+                  <stop offset="32%" stop-color="#0f172a" />
+                  <stop offset="68%" stop-color="#1e1b4b" />
+                  <stop offset="100%" stop-color="#0b1120" />
+                </linearGradient>
+
+                <linearGradient id="holoSheen" x1="90" y1="140" x2="310" y2="414" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f7e3a1" stop-opacity="0.22" />
+                  <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.14" />
+                  <stop offset="68%" stop-color="#c084fc" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#f7e3a1" stop-opacity="0.24" />
+                </linearGradient>
+
+                <radialGradient id="crestGlow" cx="50%" cy="44%" r="52%">
+                  <stop offset="0%" stop-color="#f7e3a1" stop-opacity="0.42" />
+                  <stop offset="55%" stop-color="#818cf8" stop-opacity="0.16" />
                   <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
                 </radialGradient>
+
+                <!-- Specular Glass Reflection -->
+                <linearGradient id="glassReflection" x1="56" y1="20" x2="235" y2="440" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
+                  <stop offset="40%" stop-color="#ffffff" stop-opacity="0.03" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+
+                <filter id="slabDropShadow" x="20" y="4" width="360" height="464" filterUnits="userSpaceOnUse">
+                  <feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#000000" flood-opacity="0.78" />
+                </filter>
               </defs>
 
-              <!-- Outer Ultrasonic Slab Shell -->
-              <rect x="44" y="14" width="292" height="402" rx="22" fill="url(#slabShellGrad)" stroke="#e5c46b" stroke-opacity="0.52" stroke-width="2" />
-              <rect x="52" y="22" width="276" height="386" rx="17" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1" />
+              <!-- Ambient Backlight -->
+              <ellipse cx="200" cy="235" rx="178" ry="215" fill="url(#studioStageGlow)" />
 
-              <!-- Ultrasonic Weld Seam Line -->
-              <path d="M62 114 H318" stroke="#f7e3a1" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="4 4" />
+              <g filter="url(#slabDropShadow)">
+                <!-- Outer Acrylic Slab Frame & Beveled Rim -->
+                <rect x="50" y="16" width="300" height="436" rx="24" fill="url(#slabBodyGlass)" stroke="url(#slabOuterBevel)" stroke-width="3.5" />
+                <!-- Inner Bevel Highlight -->
+                <rect x="56" y="22" width="288" height="424" rx="19" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1" />
+                <!-- Structural Corner Ultrasonic Posts -->
+                <circle cx="67" cy="33" r="3.2" fill="#cbd5e1" fill-opacity="0.25" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.7" />
+                <circle cx="333" cy="33" r="3.2" fill="#cbd5e1" fill-opacity="0.25" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.7" />
+                <circle cx="67" cy="435" r="3.2" fill="#cbd5e1" fill-opacity="0.25" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.7" />
+                <circle cx="333" cy="435" r="3.2" fill="#cbd5e1" fill-opacity="0.25" stroke="#ffffff" stroke-opacity="0.3" stroke-width="0.7" />
 
-              <!-- ACE SLAB CO. Label Plaque -->
-              <rect x="64" y="38" width="252" height="68" rx="9" fill="url(#goldPlaqueGrad)" />
-              <rect x="67" y="41" width="246" height="62" rx="7" fill="#0b0e16" stroke="#f7e3a1" stroke-opacity="0.45" stroke-width="1" />
+                <!-- Ultrasonic Fusion Weld Seam -->
+                <rect x="64" y="116" width="272" height="4" rx="2" fill="#060911" stroke="#f7e3a1" stroke-opacity="0.26" stroke-width="0.7" />
+                <line x1="72" y1="118" x2="328" y2="118" stroke="#f7e3a1" stroke-opacity="0.36" stroke-width="0.8" stroke-dasharray="3 3" />
 
-              <!-- Left Brand Cell -->
-              <rect x="72" y="46" width="60" height="52" rx="5" fill="#121724" stroke="#ffffff" stroke-opacity="0.16" />
-              <text x="102" y="72" text-anchor="middle" fill="#ffffff" font-family="Audiowide, sans-serif" font-style="italic" font-weight="700" font-size="21" letter-spacing="1">ASC</text>
-              <text x="102" y="88" text-anchor="middle" fill="#f7e3a1" font-family="Chakra Petch, sans-serif" font-style="italic" font-weight="700" font-size="7" letter-spacing="1.2">ACE SLAB CO.</text>
+                <!-- Recessed Label Well & Brushed Gold Foil Label -->
+                <rect x="66" y="34" width="268" height="76" rx="10" fill="#05070c" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1" />
+                <rect x="69" y="37" width="262" height="70" rx="8" fill="url(#goldPlaqueGrad)" />
 
-              <!-- Center Card Info Cell -->
-              <rect x="136" y="46" width="114" height="52" rx="5" fill="#101520" stroke="#ffffff" stroke-opacity="0.14" />
-              <text x="143" y="58" fill="#e5c46b" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.5" letter-spacing="0.8">2024 CHROME EDITION</text>
-              <text x="143" y="72" fill="#ffffff" font-family="Orbitron, sans-serif" font-weight="800" font-size="9.5" letter-spacing="0.5">SIGNATURE #10</text>
-              <text x="143" y="83" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing="0.6">C 10 &bull; CO 10 &bull; E 10 &bull; S 10</text>
-              <text x="143" y="93" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="6" letter-spacing="0.8">CERT #00010482</text>
+                <!-- Left Brand & Cert Cell -->
+                <rect x="74" y="42" width="64" height="60" rx="5.5" fill="#090b10" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.9" />
+                <text x="106" y="68" text-anchor="middle" fill="#ffffff" font-family="Audiowide, sans-serif" font-style="italic" font-weight="700" font-size="21" letter-spacing="1">ASC</text>
+                <text x="106" y="80" text-anchor="middle" fill="#f7e3a1" font-family="Chakra Petch, sans-serif" font-style="italic" font-weight="700" font-size="6.8" letter-spacing="1.1">ACE SLAB CO.</text>
+                <rect x="79" y="86" width="54" height="12" rx="3" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.7" />
+                <text x="106" y="94.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.4" letter-spacing="0.4">#00010482</text>
 
-              <!-- Right Grade Chevron Ribbon -->
-              <polygon points="254,46 308,46 308,86 281,100 254,86" fill="url(#ribbonGrad)" stroke="#f7e3a1" stroke-opacity="0.55" stroke-width="1" />
-              <text x="281" y="72" text-anchor="middle" fill="#f7e3a1" font-family="Orbitron, sans-serif" font-weight="900" font-size="20">10</text>
-              <text x="281" y="83" text-anchor="middle" fill="#e5c46b" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.5" letter-spacing="1.4">GEM</text>
+                <!-- Center Card Metadata & 4-Subgrade Grid -->
+                <rect x="142" y="42" width="122" height="60" rx="5.5" fill="#0a0c12" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.9" />
+                <text x="148" y="53" fill="#f7e3a1" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.2" letter-spacing="0.6">2024 TOPPS CHROME</text>
+                <text x="148" y="65.5" fill="#ffffff" font-family="Orbitron, sans-serif" font-weight="800" font-size="8.6" letter-spacing="0.4">#150 SHOHEI OHTANI</text>
+                <text x="148" y="75" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-weight="600" font-size="5.8" letter-spacing="0.5">REFRACTOR &bull; #/99</text>
 
-              <!-- Recessed Card Window -->
-              <rect x="68" y="122" width="244" height="270" rx="13" fill="url(#slabInnerWell)" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.2" />
+                <!-- 4 Subgrade Boxes -->
+                <rect x="147" y="80" width="112" height="18" rx="3.5" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.14" stroke-width="0.7" />
+                <text x="161" y="87" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="4.6">CENT</text>
+                <text x="161" y="95" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.8">10</text>
+                <text x="189" y="87" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="4.6">CORN</text>
+                <text x="189" y="95" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.8">10</text>
+                <text x="217" y="87" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="4.6">EDGE</text>
+                <text x="217" y="95" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.8">10</text>
+                <text x="245" y="87" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="4.6">SURF</text>
+                <text x="245" y="95" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.8">10</text>
 
-              <!-- Card Specimen Inside Slab -->
-              <rect x="86" y="138" width="208" height="238" rx="9" fill="url(#cardArtGrad)" stroke="#e5c46b" stroke-opacity="0.34" stroke-width="1.2" />
-              <circle cx="190" cy="242" r="78" fill="url(#crestGlow)" />
+                <!-- Right Chevron Grade Ribbon with Bold Black Border -->
+                <polygon points="268,42 326,42 326,90 297,103 268,90" fill="url(#ribbonGrad)" stroke="#000000" stroke-width="2.6" stroke-linejoin="round" />
+                <polygon points="270.5,44.5 323.5,44.5 323.5,88.2 297,100 270.5,88.2" stroke="#f7e3a1" stroke-opacity="0.32" stroke-width="0.8" fill="none" />
+                <text x="297" y="71" text-anchor="middle" fill="#f7e3a1" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="22">10</text>
+                <text x="297" y="83.5" text-anchor="middle" fill="#e5c46b" font-family="Plus Jakarta Sans, sans-serif" font-weight="900" font-size="7.6" letter-spacing="1.1">GEM</text>
 
-              <!-- Geometric Emblem on Card -->
-              <polygon points="190,174 242,226 190,278 138,226" stroke="#f7e3a1" stroke-opacity="0.7" stroke-width="1.5" fill="#0f172a" fill-opacity="0.65" />
-              <polygon points="190,192 224,226 190,260 156,226" stroke="#e5c46b" stroke-opacity="0.45" stroke-width="1" />
-              <text x="190" y="233" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-weight="900" font-size="22" letter-spacing="2">ASC</text>
+                <!-- Recessed Card Chamber with Corner Bumper Tabs -->
+                <rect x="70" y="126" width="260" height="306" rx="14" fill="url(#slabInnerWell)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.3" />
+                <!-- Inner Acrylic Grip Rails -->
+                <path d="M84 146 V136 H96" stroke="#cbd5e1" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M316 146 V136 H304" stroke="#cbd5e1" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M84 412 V422 H96" stroke="#cbd5e1" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M316 412 V422 H304" stroke="#cbd5e1" stroke-opacity="0.4" stroke-width="1.6" stroke-linecap="round" />
 
-              <!-- Bottom Card Accent Rule -->
-              <line x1="112" y1="308" x2="268" y2="308" stroke="#e5c46b" stroke-opacity="0.35" stroke-width="1" />
-              <text x="190" y="328" text-anchor="middle" fill="#f7e3a1" font-family="Orbitron, sans-serif" font-weight="700" font-size="9" letter-spacing="2.4">OFFICIAL REGISTRY</text>
-              <text x="190" y="346" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="7.5" letter-spacing="1.4">QUAD SUBGRADE VERIFIED</text>
+                <!-- Encapsulated Foil Trading Card -->
+                <rect x="88" y="140" width="224" height="278" rx="10" fill="url(#cardArtGrad)" stroke="#f7e3a1" stroke-opacity="0.65" stroke-width="1.6" />
+                <rect x="93" y="145" width="214" height="268" rx="7.5" fill="url(#holoSheen)" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.9" />
 
-              <!-- Diagonal Glass Highlight -->
-              <path d="M68 122 L152 122 L92 392 L68 392 Z" fill="#ffffff" fill-opacity="0.035" />
+                <!-- Subtle Prizm / Refractor Geometric Lines -->
+                <path d="M93 195 L155 145 M245 145 L307 195 M93 363 L155 413 M245 413 L307 363" stroke="#f7e3a1" stroke-opacity="0.2" stroke-width="1" />
+                <circle cx="200" cy="264" r="88" fill="url(#crestGlow)" />
+
+                <!-- Top Card Chrome Header -->
+                <rect x="106" y="156" width="188" height="22" rx="4" fill="#090d16" fill-opacity="0.72" stroke="#e5c46b" stroke-opacity="0.4" stroke-width="0.9" />
+                <text x="115" y="170" fill="#f7e3a1" font-family="Orbitron, sans-serif" font-weight="800" font-size="7.5" letter-spacing="1.4">CHROME EDITION</text>
+                <text x="285" y="170" text-anchor="end" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="7.5">#01/99</text>
+
+                <!-- Center Diamond Crest -->
+                <polygon points="200,194 258,252 200,310 142,252" fill="#090d16" fill-opacity="0.78" stroke="#f7e3a1" stroke-opacity="0.85" stroke-width="1.8" />
+                <polygon points="200,208 244,252 200,296 156,252" fill="none" stroke="#e5c46b" stroke-opacity="0.45" stroke-width="1" />
+                <text x="200" y="259" text-anchor="middle" fill="#ffffff" font-family="Audiowide, sans-serif" font-style="italic" font-weight="700" font-size="25" letter-spacing="2">ASC</text>
+                <text x="200" y="274" text-anchor="middle" fill="#f7e3a1" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.4" letter-spacing="1.8">BLACK LABEL 10</text>
+
+                <!-- Bottom Foil Nameplate -->
+                <rect x="106" y="334" width="188" height="64" rx="6" fill="#070a12" fill-opacity="0.85" stroke="#e5c46b" stroke-opacity="0.45" stroke-width="1" />
+                <line x1="120" y1="354" x2="280" y2="354" stroke="#e5c46b" stroke-opacity="0.3" stroke-width="0.8" />
+                <text x="200" y="348" text-anchor="middle" fill="#f7e3a1" font-family="Orbitron, sans-serif" font-weight="800" font-size="9.2" letter-spacing="1.8">SHOHEI OHTANI</text>
+                <text x="200" y="369" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="7" letter-spacing="1.2">ULTRASONIC ENCAPSULATED</text>
+                <text x="200" y="384" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="6.4" letter-spacing="1.4">QUAD-10 PRISTINE SPECIMEN</text>
+
+                <!-- Diagonal Glass Light Sweep Across Slab -->
+                <path d="M56 22 H178 L104 446 H56 Z" fill="url(#glassReflection)" />
+                <path d="M196 22 H224 L150 446 H122 Z" fill="#ffffff" fill-opacity="0.03" />
+              </g>
             </svg>
           </div>
         </div>
@@ -3864,4 +3949,4 @@
     })();
   </script>
 </body>
-</html>
+</html
