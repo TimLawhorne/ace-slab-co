@@ -1353,6 +1353,11 @@
     }
 
     @media print {
+      @page {
+        size: 68mm 20mm;
+        margin: 0;
+      }
+
       body {
         background: #ffffff !important;
         color: #000000 !important;
@@ -1365,6 +1370,169 @@
       body.printing-studio-label .labels-pair-stack:not(#studioEditableLabels) {
         display: none !important;
       }
+
+      /* Default 68mm x 20mm label sizing for studio label print */
+      body.printing-studio-label .page-shell {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 68mm !important;
+        max-width: 68mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels {
+        width: 68mm !important;
+        max-width: 68mm !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels > div {
+        width: 68mm !important;
+        height: 20mm !important;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+
+      body.printing-studio-label #studioEditableLabels > div:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      body.printing-studio-label #studioEditableLabels .label-caption {
+        display: none !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .asc-front-label,
+      body.printing-studio-label #studioEditableLabels .asc-back-label {
+        width: 68mm !important;
+        height: 20mm !important;
+        min-height: 20mm !important;
+        max-height: 20mm !important;
+        border-radius: 1.5mm !important;
+        padding: 1mm !important;
+        gap: 1mm !important;
+        box-shadow: none !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .asc-front-label {
+        grid-template-columns: 16mm minmax(0, 1fr) 12.5mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-left {
+        border-radius: 1mm !important;
+        padding: 0.6mm 0.8mm !important;
+        gap: 0.4mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-asc-word {
+        font-size: 4.2mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-co-word {
+        font-size: 1.1mm !important;
+        margin-top: 0.3mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-cert-pill {
+        border-radius: 0.8mm !important;
+        padding: 0.3mm 0.6mm !important;
+        font-size: 1.45mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-center {
+        border-radius: 1mm !important;
+        padding: 0.6mm 1.2mm !important;
+        gap: 0.5mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-set {
+        font-size: 1.25mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-title {
+        font-size: 1.9mm !important;
+        margin-top: 0.2mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-parallel {
+        font-size: 1.25mm !important;
+        margin-top: 0.2mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-subgrades {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 0.6mm !important;
+        border-radius: 0.8mm !important;
+        padding: 0.4mm 0.6mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-sub-k {
+        font-size: 0.95mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-sub-v {
+        font-size: 1.45mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-right {
+        border-radius: 1mm !important;
+        padding: 0.8mm 0.6mm 2.2mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-grade-num {
+        font-size: 4.2mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .fl-grade-label {
+        font-size: 1.45mm !important;
+        margin-top: 0.5mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .asc-back-label {
+        grid-template-columns: minmax(0, 1fr) 15mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .bl-left {
+        gap: 0.7mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .bl-top-row {
+        border-radius: 0.8mm !important;
+        padding: 0.5mm 1.2mm !important;
+        font-size: 1.35mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .bl-scan-box {
+        border-radius: 0.8mm !important;
+        padding: 0.7mm 1mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .bl-scan-title {
+        font-size: 1.4mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .bl-scan-url {
+        font-size: 1.25mm !important;
+        margin-top: 0.2mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .bl-barcode-box {
+        border-radius: 0.8mm !important;
+        padding: 0.5mm 1.2mm !important;
+        height: 3.4mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .bl-qr-box {
+        border-radius: 1mm !important;
+        padding: 0.8mm !important;
+      }
+
+      body.printing-studio-label #studioEditableLabels .bl-qr-box img {
+        max-width: 13mm !important;
+        max-height: 13mm !important;
+      }
+
       .asc-front-label,
       .asc-back-label,
       .fl-left,
@@ -1873,7 +2041,7 @@
       <div class="studio-controls-block">
         <div class="action-row">
           <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--text-muted);">
-            Ready to print &mdash; print front &amp; back slab labels.
+            Ready to print &mdash; default 68mm &times; 20mm front &amp; back slab labels.
           </span>
           <button type="button" class="btn-primary" id="printLabelBtn" onclick="printStudioSlabLabel()">PRINT SLAB LABEL</button>
         </div>
@@ -2815,13 +2983,16 @@
               <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Chakra+Petch:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@500;600;700&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
               <style>
                 ${computedStyles}
-                body { background: #ffffff !important; padding: 20px; }
+                @page { size: 68mm 20mm; margin: 0; }
+                body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; width: 68mm !important; }
                 body::before { display: none !important; }
-                .label-caption { color: #111827 !important; }
+                .label-caption { display: none !important; }
               </style>
             </head>
-            <body data-tier="${tierAttr}">
-              ${labelPairEl.outerHTML}
+            <body class="printing-studio-label" data-tier="${tierAttr}">
+              <div class="page-shell">
+                ${labelPairEl.outerHTML}
+              </div>
               <script>
                 window.onload = function() {
                   setTimeout(function() {
@@ -2833,7 +3004,7 @@
             </html>
           `);
           printWin.document.close();
-          setStudioStatus("OPENED PRINTABLE LABEL SHEET IN NEW WINDOW.", "#6ee7b7");
+          setStudioStatus("OPENED 68MM X 20MM PRINTABLE LABEL SHEET IN NEW WINDOW.", "#6ee7b7");
         } else {
           setStudioStatus("POPUP BLOCKER PREVENTED PRINT SHEET. ALLOW POPUPS OR USE BROWSER PRINT.", "#fcd34d");
         }
